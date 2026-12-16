@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//HoopLab//Training reminders//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:HoopLab elbow rehab
+BEGIN:VEVENT
+UID:hooplab-rehab-2130@hooplab.local
+DTSTAMP:20261216T000000Z
+DTSTART:20261214T213000
+DTEND:20261214T214500
+RRULE:FREQ=DAILY
+SUMMARY:HoopLab: Elbow rehab + heat
+DESCRIPTION:Your 4 prescribed exercises and 15 minutes of heat. Keep disc
+ omfort below 4/10. Tick them off in HoopLab.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HoopLab: Elbow rehab + heat
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

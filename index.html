@@ -1507,7 +1507,7 @@ const PROGRAM = (() => {
 /* ---- core.js ---- */
 /* HoopLab — core: utilities, storage, photos DB, charts, icons, timer, sheets */
 'use strict';
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.8.1';
 const LS_KEY = 'hooplab.v1';
 
 /* ---------- dates & utils ---------- */
@@ -2994,50 +2994,39 @@ ACT.physioCopy = async () => {
 };
 
 /* ---------- phone calendar reminders (.ics made on the device) ---------- */
-const CAL_DAYS = [['tue', 'TU', 'Game day', 'Warm up for 8 to 12 minutes. Afterwards, log the game in HoopLab.'], ['wed', 'WE', 'Easy aerobic', 'Easy, conversational cardio.'], ['thu', 'TH', 'Vertical day 1: squats + jumps', 'Squat set, rest, jump set, rest. Full effort on every jump.'], ['fri', 'FR', 'Upper body', 'Modify or skip anything that provokes the elbow.'], ['sat', 'SA', 'Vertical day 2: jumps + conditioning', 'Jumps first while fresh, then the intervals.'], ['sun', 'SU', 'Agility + easy aerobic', 'No jumping today. Controlled agility.']];
-function calSt() { if (!S.cal) S.cal = {}; const c = S.cal; c.workout = c.workout || '18:00'; c.rehab = c.rehab || '20:30'; c.weekly = c.weekly || '09:00'; c.on = Object.assign({ workout: true, rehab: true, weekly: true }, c.on || {}); return c; }
-function icsBuild(c, from) {
-  const pad = n => String(n).padStart(2, '0'), ymd = d => d.replace(/-/g, '');
-  const escT = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
-  const fold = l => { const out = []; while (l.length > 73) { out.push(l.slice(0, 73)); l = ' ' + l.slice(73); } out.push(l); return out.join('\r\n'); };
-  const now = new Date(), stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
-  const tEnd = (hm, mins) => { const [h, m] = hm.split(':').map(Number), e = Math.min(h * 60 + m + mins, 23 * 60 + 59); return pad(Math.floor(e / 60)) + pad(e % 60) + '00'; };
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HoopLab//Training reminders//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:HoopLab'];
-  const ev = (uidKey, date, hm, mins, rule, title, desc) => L.push('BEGIN:VEVENT', `UID:hooplab-${uidKey}@hooplab.local`, `DTSTAMP:${stamp}`, `DTSTART:${ymd(date)}T${hm.replace(':', '')}00`, `DTEND:${ymd(date)}T${tEnd(hm, mins)}`, `RRULE:${rule}`, `SUMMARY:${escT(title)}`, `DESCRIPTION:${escT(desc)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escT(title)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
-  const next = dk => { for (let k = 0; k < 7; k++) { const d = addDays(from, k); if (dayKey(d) === dk) return d; } return from; };
-  if (c.on.workout) CAL_DAYS.forEach(([dk, by, title, desc]) => ev('workout-' + dk, next(dk), c.workout, 45, `FREQ=WEEKLY;BYDAY=${by}`, 'HoopLab: ' + title, desc + ' Open HoopLab to follow along.'));
-  if (c.on.rehab) ev('rehab', from, c.rehab, 15, 'FREQ=DAILY', 'HoopLab: Elbow rehab + heat', 'Your 4 prescribed exercises and 15 minutes of heat. Keep discomfort below 4/10. Tick them off in HoopLab.');
-  if (c.on.weekly) ev('weekly', next('sun'), c.weekly, 10, 'FREQ=WEEKLY;BYDAY=SU', 'HoopLab: Weekly check', 'Weigh in (morning, before eating), choose progress, repeat or ease off for next week, and back up your data.');
-  L.push('END:VCALENDAR');
-  return L.map(fold).join('\r\n') + '\r\n';
+/* Phone reminders. iPhone only lets Safari hand events to Calendar, and a home-screen app is not Safari,
+   so set-up happens on reminders.html (ready-made .ics files on the same site). The app only points the way there. */
+const CAL_SITE = 'https://memememento.github.io/hooplab-/';
+function calSt() { if (!S.cal) S.cal = {}; const c = S.cal; c.workout = c.workout || '18:00'; c.rehab = c.rehab || '20:30'; c.weekly = c.weekly || '09:00'; return c; }
+function calLinks() {
+  const c = calSt(), t = k => c[k].replace(':', '');
+  let base = CAL_SITE;
+  try { if (/^https?:$/.test(location.protocol) && /(\.github\.io|^localhost|^127\.0\.0\.1)$/.test(location.hostname)) base = new URL('./', location.href).href; } catch (e) { }
+  const url = `${base}reminders.html#w=${t('workout')}&r=${t('rehab')}&c=${t('weekly')}`;
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const inApp = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  // From the home-screen app, ask iPhone to open the page in Safari itself.
+  return { url, inApp: ios && inApp, href: ios && inApp && /^https:/.test(url) ? 'x-safari-' + url : url };
 }
 function calHTML() {
-  const c = calSt();
-  const row = (k, title, sub) => `<div class="calrow"><label class="check" style="flex:1;margin:0"><input type="checkbox" name="on_${k}" data-chg="calChg" ${c.on[k] ? 'checked' : ''}><span class="grow"><b>${title}</b><span class="small muted" style="display:block">${sub}</span></span></label><input type="time" name="t_${k}" data-chg="calChg" value="${c[k]}" aria-label="${title} time"></div>`;
-  return `<div id="calForm"><p class="small muted" style="margin-top:0">This puts repeating events with alerts into your phone's own Calendar, so your phone reminds you even when HoopLab is closed. The file is made on this phone. Nothing is sent anywhere.</p>
-    ${row('workout', 'Workouts', 'Tuesday to Sunday')}${row('rehab', 'Elbow rehab + heat', 'Every day')}${row('weekly', 'Weekly check', 'Sunday')}
-    <button class="btn primary block" style="margin-top:14px" data-act="calSave">${IC.calendar} Add to Calendar</button>
-    <a class="btn block ghost" id="calLink" style="margin-top:8px" download="hooplab-reminders.ics" href="${calHref(c)}">Other way: open the calendar file</a>
-    <details class="more" open><summary>How it works on iPhone</summary><ol class="steps small"><li>Tap <b>Add to Calendar</b>. Your phone shows the share sheet, or the events straight away.</li><li>If you see the events, tap <b>Add All</b>.</li><li>If you see the share sheet with no Calendar option, choose <b>Save to Files</b>, open the file in the Files app, then tap <b>Add All</b>.</li></ol>
-    <p class="small muted">Each event repeats weekly. In Calendar you can drag one to a different time, and choose "all future events".</p>
-    <p class="small muted"><b>To change the times later:</b> set them here and add again. The same events are updated, not doubled. <b>To stop them:</b> delete an event in Calendar and choose "Delete All Future Events".</p></details></div>`;
-}
-function calRead() {
-  const c = calSt(), f = $('#calForm'); if (!f) return c;
-  ['workout', 'rehab', 'weekly'].forEach(k => { c.on[k] = !!fval(f, 'on_' + k); const v = fval(f, 't_' + k); if (/^\d\d:\d\d$/.test(v || '')) c[k] = v; });
-  return c;
+  const l = calLinks();
+  return `<div id="calForm"><p class="small muted" style="margin-top:0">Your phone's own Calendar does the reminding, so it works even when HoopLab is closed. On iPhone only Safari can add events to Calendar, so set-up happens on a small HoopLab page in Safari.</p>
+    <a class="btn primary block" id="calGo" href="${esc(l.href)}" target="_blank" rel="noopener">${IC.calendar} Open reminder set-up</a>
+    <button class="btn block ghost" style="margin-top:8px" data-act="calCopy">Copy the link instead</button>
+    <input id="calUrl" class="small" readonly value="${esc(l.url)}" aria-label="Reminder set-up link" style="display:none;margin-top:8px">
+    <ol class="steps small" style="margin-top:14px"><li>Tap <b>Open reminder set-up</b>. Safari opens the page.</li><li><b>If nothing happens:</b> tap <b>Copy the link instead</b>, open Safari yourself, and paste it into the address bar.</li><li>On the page, pick a time and tap <b>Add to Calendar</b> for workouts, rehab and the weekly check.</li><li>Each time, tap <b>Add All</b> on the sheet that slides up.</li></ol>
+    <p class="small muted">Nothing about you is sent. Safari only downloads a ready-made calendar file for the time you pick, from the same site that serves HoopLab.</p>
+    <p class="small muted"><b>To stop them later:</b> delete a HoopLab event in Calendar and choose "Delete All Future Events".</p></div>`;
 }
 ACT.calOpen = () => openSheet('Phone calendar reminders', calHTML);
-ACT.calSave = async () => {
-  const c = calRead();
-  if (!c.on.workout && !c.on.rehab && !c.on.weekly) return toast('Choose at least one reminder');
-  const r = await saveFile('hooplab-reminders.ics', icsBuild(c, today()), 'text/calendar');
-  if (r === 'cancelled') { save(); return; }
-  c.done = today(); commit(); toast(r === 'shared' ? 'Choose Calendar, or Save to Files then open it' : 'Calendar file saved. Open it to add the events');
+const calMark = () => { calSt().done = today(); save(); };
+/* the set-up link is a real link (it has to leave the app), so it is watched here rather than through data-act */
+document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#calGo')) calMark(); }, true);
+ACT.calCopy = async () => {
+  const url = calLinks().url, box = $('#calUrl');
+  const manual = () => { if (box) { box.style.display = 'block'; box.focus(); box.select(); } toast('Copy the link shown, then paste it in Safari'); };
+  try { await navigator.clipboard.writeText(url); calMark(); toast('Link copied. Open Safari and paste it in the address bar'); } catch (e) { manual(); }
 };
-/* second route: a plain link to the same file, kept in step with the form */
-const calHref = c => 'data:text/calendar;charset=utf-8,' + encodeURIComponent(icsBuild(c, today()));
-CHG.calChg = () => { const c = calRead(); save(); const a = $('#calLink'); if (a) a.href = calHref(c); };
 function calNudge() {
   const c = calSt();
   if (c.done || c.hide) return '';

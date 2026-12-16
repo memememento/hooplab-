@@ -1,0 +1,96 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//HoopLab//Training reminders//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:HoopLab workouts
+BEGIN:VEVENT
+UID:hooplab-workout-tue-1015@hooplab.local
+DTSTAMP:20261216T000000Z
+DTSTART:20261215T101500
+DTEND:20261215T110000
+RRULE:FREQ=WEEKLY;BYDAY=TU
+SUMMARY:HoopLab: Game day
+DESCRIPTION:Warm up for 8 to 12 minutes. Afterwards\, log the game in Hoo
+ pLab. Open HoopLab to follow along.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HoopLab: Game day
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hooplab-workout-wed-1015@hooplab.local
+DTSTAMP:20261216T000000Z
+DTSTART:20261216T101500
+DTEND:20261216T110000
+RRULE:FREQ=WEEKLY;BYDAY=WE
+SUMMARY:HoopLab: Easy aerobic
+DESCRIPTION:Easy\, conversational cardio. Open HoopLab to follow along.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HoopLab: Easy aerobic
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hooplab-workout-thu-1015@hooplab.local
+DTSTAMP:20261216T000000Z
+DTSTART:20261217T101500
+DTEND:20261217T110000
+RRULE:FREQ=WEEKLY;BYDAY=TH
+SUMMARY:HoopLab: Vertical day 1: squats + jumps
+DESCRIPTION:Squat set\, rest\, jump set\, rest. Full effort on every jump
+ . Open HoopLab to follow along.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HoopLab: Vertical day 1: squats + jumps
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hooplab-workout-fri-1015@hooplab.local
+DTSTAMP:20261216T000000Z
+DTSTART:20261218T101500
+DTEND:20261218T110000
+RRULE:FREQ=WEEKLY;BYDAY=FR
+SUMMARY:HoopLab: Upper body
+DESCRIPTION:Modify or skip anything that provokes the elbow. Open HoopLab
+  to follow along.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HoopLab: Upper body
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hooplab-workout-sat-1015@hooplab.local
+DTSTAMP:20261216T000000Z
+DTSTART:20261219T101500
+DTEND:20261219T110000
+RRULE:FREQ=WEEKLY;BYDAY=SA
+SUMMARY:HoopLab: Vertical day 2: jumps + conditioning
+DESCRIPTION:Jumps first while fresh\, then the intervals. Open HoopLab to
+  follow along.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HoopLab: Vertical day 2: jumps + conditioning
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:hooplab-workout-sun-1015@hooplab.local
+DTSTAMP:20261216T000000Z
+DTSTART:20261220T101500
+DTEND:20261220T110000
+RRULE:FREQ=WEEKLY;BYDAY=SU
+SUMMARY:HoopLab: Agility + easy aerobic
+DESCRIPTION:No jumping today. Controlled agility. Open HoopLab to follow 
+ along.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:HoopLab: Agility + easy aerobic
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
