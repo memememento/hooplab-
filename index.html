@@ -435,6 +435,7 @@ main{overflow-x:clip}
 .hscroll::-webkit-scrollbar{display:none}
 .hscroll>*{flex:none}
 
+
 </style>
 </head>
 <body>
@@ -1285,7 +1286,7 @@ const PROGRAM = (() => {
 /* ---- core.js ---- */
 /* HoopLab — core: utilities, storage, photos DB, charts, icons, timer, sheets */
 'use strict';
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.4.1';
 const LS_KEY = 'hooplab.v1';
 
 /* ---------- dates & utils ---------- */
@@ -2368,15 +2369,6 @@ const MILESTONES = [
   ['mini', 'Dunk a mini basketball', 'Needs grip & elbow clearance for the dunking hand.', true],
   ['regulation', 'Dunk a regulation basketball', 'The long-term goal. Needs elbow & grip clearance, ball control and safe landings.', true]
 ];
-const STAGES = [
-  { n: 1, name: 'Foundation', desc: 'Strength, landing mechanics and balance.', ex: ['bw_squat', 'goblet_squat', 'rdl', 'reverse_lunge', 'calf_raise', 'ham_curl', 'snap_down', 'sl_balance'],
-    crit: ['Completed at least 6 lower-body strength sessions over 3+ weeks', '2 × 10 bodyweight squats and 2 × 8 reverse lunges per leg with good control', 'Single-leg balance 30 s each side', 'No knee, Achilles or shin pain the day after training'] },
-  { n: 2, name: 'Introductory plyometrics', desc: 'Low-amplitude, low-volume jumping.', ex: ['snap_down', 'pogo', 'squat_jump', 'submax_jumps'],
-    crit: ['At least 6 sessions of introductory plyos without next-day joint pain', 'Snap-down landings are quiet with knees tracking over toes', 'Pogo hops are rhythmic, low and quiet', 'Readiness mostly green on jump days'] },
-  { n: 3, name: 'Intermediate plyometrics', desc: 'Countermovement, broad and lateral jumps; controlled approaches.', ex: ['cmj', 'broad_jump', 'lateral_bound', 'pogo', 'approach_2f'],
-    crit: ['At least 6 sessions of intermediate plyos tolerated', 'CMJ and broad jump landings stuck consistently', 'Lateral bounds stuck with control on both sides', 'No current knee, Achilles or patellar tendon pain'] },
-  { n: 4, name: 'Advanced basketball-specific', desc: 'One- and two-foot approaches, acceleration into takeoff, dunk approach.', ex: ['approach_1f', 'approach_2f', 'accel_build', 'decel_drill', 'dunk_approach'], crit: [] }
-];
 function dunkCalc() {
   const reach = S.profile.standingReach, lj = latestJump();
   const appr = lj ? lj.approach : null, stand = lj ? lj.standing : null;
@@ -2432,21 +2424,9 @@ function vDunk() {
   h += secTitle('Your vertical plan');
   h += `<div class="card"><p style="margin-top:0">Two vertical days a week, built on the strongest finding in the research: <b>squats and jumps together beat either one alone</b> for most people.</p>
     <ul class="bul small"><li><b>Thursday:</b> squat set → rest → jump set (pairs), plus RDLs paired with broad jumps.</li><li><b>Saturday:</b> pure jumps while fresh, then short bike intervals. This is 72 hours before Tuesday's game.</li><li><b>Sunday and Monday:</b> no jumping, so your legs are fresh for the game.</li><li>Jump volume starts low (~60 jumps a week) and builds to ~90 by week 7, with full rest between sets.</li></ul>
-    <button class="btn block" data-act="research">See the research (with sources)</button></div>`;
-  h += secTitle('Jump development progression');
-  h += `<div class="card flat tight small"><b>Plyometric safety rules</b><ul class="bul"><li>Keep jump volume low, especially early on.</li><li>Rest ~60–120 s between demanding jump sets.</li><li>Stop when jump height, landing quality or coordination drops.</li><li>Avoid frequent maximal jump testing (≈ every 4 weeks).</li><li>No demanding jumping on heavily fatigued legs (check readiness).</li><li>At ~210 lb, each landing loads your calves, Achilles, patellar tendons and knees heavily — progress gradually and favour soft surfaces.</li><li>No ball gripping, rim hanging or elbow-stressing activities until you have clinical clearance.</li></ul></div>`;
-  STAGES.forEach(st => {
-    const unlocked = st.n === 1 || S.plyo.unlocked[st.n];
-    const prev = STAGES[st.n - 2];
-    h += `<div class="card ${unlocked ? '' : 'flat'}"><div class="row between"><div><div class="muted small" style="font-weight:700">STAGE ${st.n}</div><h3>${st.name}</h3></div>${unlocked ? '<span class="chip green">Unlocked</span>' : `<span class="chip">${IC.lock.replace('<svg', '<svg style="width:13px;height:13px"')} Locked</span>`}</div><p class="small muted">${st.desc}</p>`;
-    if (unlocked) {
-      h += `<div class="list" style="margin:8px 0 0">${st.ex.map(id => { const ex = EX.byId[id], log = S.plyo.log[id] || []; const doneToday = log.includes(today()); return `<div class="li"><div class="thumb" data-act="exOpen" data-ex="${id}" style="cursor:pointer">${thumb(ex)}</div><div class="grow" data-act="exOpen" data-ex="${id}" style="cursor:pointer"><div class="t">${ex.name}</div><div class="s">${log.length} session${log.length === 1 ? '' : 's'}${log.length ? ' · last ' + fmtD(log[log.length - 1]) : ''}</div></div>${statusBtn(doneToday ? 'done' : '', 'plyoLog', `data-ex="${id}"`)}</div>`; }).join('')}</div><p class="small faint" style="margin-top:6px">Tap the circle to mark an exercise completed today.</p>`;
-    } else if (prev) {
-      h += `<div class="small" style="margin-top:6px"><b>To unlock — confirm these from Stage ${prev.n}:</b></div>${prev.crit.map((c, i) => { const k = `${prev.n}-${i}`; return `<label class="check small"><input type="checkbox" data-chg="crit" data-k="${k}" ${S.plyo.criteria[k] ? 'checked' : ''}> ${c}</label>`; }).join('')}
-        <button class="btn block ${prev.crit.every((_, i) => S.plyo.criteria[`${prev.n}-${i}`]) ? 'primary' : ''}" style="margin-top:8px" data-act="unlock" data-n="${st.n}" ${S.plyo.unlocked[prev.n] || prev.n === 1 ? '' : 'disabled'}>Unlock stage ${st.n}</button>`;
-    }
-    h += `</div>`;
-  });
+    <p class="small muted">The jumps get harder as you move through the program weeks. There is nothing separate to track here: just follow Thursday and Saturday in Train.</p>
+    <button class="btn block" data-act="research">See the research (with sources)</button>
+    <details class="more"><summary>Jump safety rules</summary><ul class="bul small"><li>Rest about 60–120 seconds between demanding jump sets.</li><li>Stop when jump height, landing quality or coordination drops.</li><li>Test your max jump about every 4 weeks, not more often.</li><li>No demanding jumping on heavily fatigued legs (check your readiness).</li><li>At about 210 lb, each landing loads your calves, Achilles, patellar tendons and knees heavily. Progress gradually and favour soft surfaces.</li><li>No ball gripping, rim hanging or elbow-stressing activities until you have clinical clearance.</li></ul></details></div>`;
   return h;
 }
 ACT.reachSave = () => {
@@ -2489,18 +2469,6 @@ ACT.msToggle = async el => {
   commit();
 };
 CHG.msDate = el => { const m = S.milestones[el.dataset.k]; if (m) { m.date = el.value; save(); } };
-CHG.crit = el => { S.plyo.criteria[el.dataset.k] = el.checked; commit(); };
-ACT.unlock = async el => {
-  const n = +el.dataset.n, prev = STAGES[n - 2];
-  const all = prev.crit.every((_, i) => S.plyo.criteria[`${prev.n}-${i}`]);
-  if (!all && !await ask(`Not all Stage ${prev.n} criteria are confirmed. Unlocking early is not recommended. Unlock anyway? (This will be recorded.)`)) return;
-  S.plyo.unlocked[n] = { date: today(), early: !all }; commit(); toast(`Stage ${n} unlocked`);
-};
-ACT.plyoLog = el => {
-  const id = el.dataset.ex, t = today(); const log = S.plyo.log[id] = S.plyo.log[id] || [];
-  const i = log.indexOf(t); if (i >= 0) log.splice(i, 1); else { log.push(t); log.sort(); }
-  commit();
-};
 
 /* ---------- the research behind the vertical plan (quoted from the papers' abstracts) ---------- */
 const RESEARCH = [
@@ -2647,7 +2615,7 @@ const COACH = {
       if (recent.length >= 2 && recent.every(easy)) {
         const cur = COACH.firstNum(base.reps), def = COACH.firstNum(base.defReps);
         if (cur != null && def != null && cur + 1 <= def + 2) return mk('volume', { rx: { reps: COACH.bump(base.reps, 1) } }, 'Jumps felt easy twice with good quality. One more rep per set. Stop any set where height or landings get worse.');
-        return mk('tip', null, 'Jump volume is at its cap. Progress through the Dunk Lab stages instead of adding more reps.');
+        return mk('tip', null, 'Jump volume is at its cap. Harder jumps come with the next program weeks, not with more reps.');
       }
       return null;
     }
