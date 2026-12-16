@@ -1153,9 +1153,119 @@ const EX = (() => {
     return s;
   }
 
+  /* ================= BASKETBALL SKILLS (court session, not tied to a day) ================= */
+  // Front view: the player's LEFT hand is on the viewer's right (the "N" limbs).
+  const HND = { front: true, torso: 180, legN: [28, -6], legF: [-28, 6] };
+  const SHOOT = { torso: 178, legN: [14, -6, 90], legF: [9, -9, 90], armN: [105, 160], armF: [95, 140] };
+  const FLOAT = { torso: 176, legN: [70, 8, 80], legF: [4, 0, 30], armN: [130, 155], armF: [30, 70], lift: 3, x: 45 };
+  const DRIVE = m(RUN_A, { torso: 148, armN: [50, 50], armF: [-40, 10], x: 54 });
+  const HOOP = { t: 'hoop', x: 94, y: 30 };
+  const bl = (at, off) => ({ t: 'ball', at, off, front: true });
+  list.push(
+    {
+      id: 'sk_left_pound', name: 'Left-hand pound dribbles', cat: 'skill', log: 'reps', rest: 0, dose: '3 × 30 s: ankle, knee, then waist height',
+      purpose: 'Builds a left hand you can trust, so defenders can no longer sit on your right. It also gives your right elbow a rest.',
+      steps: ['Athletic stance: knees bent, chest up, right arm up as a guard.', 'Pound the ball hard with your left hand, just outside your left foot.', '30 seconds at ankle height, 30 at knee height, 30 at waist height.', 'Push the ball down with your fingertips and keep your eyes up, not on the ball.'],
+      mistakes: ['Watching the ball.', 'Soft, slow dribbles: pound it harder than feels natural.', 'Standing tall.'],
+      mods: ['Stand facing a wall and keep your eyes on one spot at head height.'],
+      harder: ['Walk forward and backward while pounding.', 'Add a left-hand in-and-out every third dribble.', 'Finish with 30 seconds of left-hand-only dribbling at a jog up the court.'],
+      frames: [{ label: 'Low and hard', pose: m(HND, { armN: [32, 2], armF: [-60, -120] }), props: [bl('handN', [1, 20])], arrows: [{ a: 'handN', ao: [13, 6], b: 'handN', bo: [13, 26], both: true }] }, { label: 'Higher, eyes up', pose: m(HND, { armN: [55, 20], armF: [-60, -120] }), props: [bl('handN', [1, 12])], arrows: [{ a: 'handN', ao: [13, 4], b: 'handN', bo: [13, 34], both: true }] }]
+    },
+    {
+      id: 'sk_left_layup', name: 'Left-hand layups', cat: 'skill', log: 'reps', rest: 0, dose: '10 makes from the block, then 10 off one dribble',
+      purpose: 'Lets you finish on the left side of the rim with the ball away from the defender, so driving left becomes a real option.',
+      steps: ['Start on the left block with the ball in your left hand.', 'Step with your right foot and jump off it, driving your left knee up.', 'Lay the ball soft and high off the top corner of the square with your left hand.', 'After 10 makes, back up to the left elbow: one left-hand dribble, two steps (left, then right), and jump off the right foot.'],
+      mistakes: ['Switching to the right hand at the last moment.', 'Jumping off the wrong foot: it should be the right.', 'Throwing it hard at the glass.'],
+      mods: ['Stand still under the rim and practise only the left-hand touch off the glass.'],
+      harder: ['Start from the left wing with two dribbles at game speed.', 'Put a chair or cone in the lane to go around.', 'Finish with a left-hand reverse on the far side of the rim.'],
+      frames: [{ label: 'Jump off the right foot', pose: { torso: 168, legN: [30, 15, 90], legF: [-30, -60, 70], armN: [70, 130], armF: [55, 115], x: 46 }, props: [bl('handN', [2, -7])] }, { label: 'Left hand', pose: { torso: 180, legF: [5, 0, 30], legN: [95, 10, 80], armN: [130, 155], armF: [30, 60], lift: 3, x: 49 }, props: [bl('handN', [4, -7]), HOOP] }]
+    },
+    {
+      id: 'sk_hesi', name: 'Hesitation, then go', cat: 'skill', log: 'reps', rest: 0, dose: '5 each hand, finish at the rim',
+      purpose: 'Change of pace is what makes a dribbler shifty. You already have the first step. The hesitation makes the defender stand up before you use it.',
+      steps: ['Start at the top of the key and dribble toward a cone at about half speed.', 'At the cone, rise up slightly: lift your chest and eyes to the rim as if you are about to stop or shoot, and let the ball hang a little higher for one dribble.', 'The moment you rise, drop your shoulder low and push off hard past the cone.', 'Two dribbles to the rim and finish.', 'Slow, slow, then fast: the speed change is the move.'],
+      mistakes: ['Same speed the whole way, with no real slow-down.', 'Carrying the ball: keep your hand on top or on the side, never under it.', 'Standing fully upright so you cannot explode.'],
+      mods: ['Walk through it first: walk, pause, then one quick step.'],
+      harder: ['Add a crossover straight after the hesitation.', 'Have a friend guard you at half effort.', 'Finish with a floater instead of a layup.'],
+      frames: [{ label: 'Slow down, rise up', pose: { torso: 174, legN: [20, -4, 90], legF: [-8, -20, 90], armN: [38, 78], armF: [10, 30], x: 50 }, props: [bl('handN', [2, 10]), { t: 'cone', x: 104 }] }, { label: 'Drop low and go', pose: m(DRIVE, { torso: 142 }), props: [bl('handN', [4, 14])], arrows: [{ a: [12, 22], b: [70, 22] }] }]
+    },
+    {
+      id: 'sk_inout', name: 'In-and-out dribble', cat: 'skill', log: 'reps', rest: 0, dose: '5 each hand, finish at the rim',
+      purpose: 'Looks like a crossover but stays in the same hand. A defender who bites on the fake leans the wrong way, and you still get to drive right.',
+      steps: ['Dribble at a cone with your right hand at a controlled speed.', 'Start to bring the ball across your body as if crossing over, and jab your left foot toward the middle with a head and shoulder fake.', 'Roll your hand from the inside of the ball to the outside and push it back out to the right.', 'Push off your left foot and drive right. Finish at the rim.', 'Repeat with the left hand, going left.'],
+      mistakes: ['Only moving the ball: the fake has to come from your head, shoulders and foot.', 'Getting your hand under the ball (a carry).', 'Ball too high and slow.'],
+      mods: ['Practise it standing still: in, out, in, out, with the foot fake.'],
+      harder: ['In-and-out straight into a crossover.', 'Full speed from the wing.', 'Against a live defender at half effort.'],
+      frames: [{ label: 'Fake in (right hand)', pose: m(HND, { torso: 174, armF: [-8, 28], armN: [55, 25] }), props: [bl('handF', [1, 13])], arrows: [{ a: 'handF', ao: [-24, 30], b: 'handF', bo: [0, 30] }] }, { label: 'Back out and go', pose: m(HND, { torso: 188, armF: [-48, -12], armN: [55, 25] }), props: [bl('handF', [-1, 13])], arrows: [{ a: 'handF', ao: [22, 30], b: 'handF', bo: [-4, 30] }] }]
+    },
+    {
+      id: 'sk_cross', name: 'Shifty crossover', cat: 'skill', log: 'reps', rest: 0, dose: '5 each direction, finish at the rim',
+      purpose: 'Your counter when defenders overplay your right hand. Sell the drive right, then snap the ball low to your left and go.',
+      steps: ['Dribble at a cone with your right hand.', 'One step before the cone, plant your right foot hard out to the right and lean your shoulders that way, as if driving right.', 'Snap the ball low and quick across your body, below your knees, to your left hand.', 'Push off that right foot, get your right shoulder past the cone and drive left.', 'Finish with a left-hand layup. Then repeat from left to right.'],
+      mistakes: ['Crossing high and in front of the defender, where it can be stolen.', 'No plant or lean, so nobody is fooled.', 'Slowing down after the cross instead of exploding.'],
+      mods: ['Stationary crossovers first: low and wide, 20 in a row.'],
+      harder: ['Hesitation into crossover.', 'Double cross: right to left and straight back to right.', 'Against a live defender at half effort.'],
+      frames: [{ label: 'Sell right', pose: m(HND, { torso: 190, legF: [-38, 6], armF: [-42, -6], armN: [50, 30] }), props: [bl('handF', [-1, 13])] }, { label: 'Snap it low to the left', pose: m(HND, { torso: 172, armN: [35, 5], armF: [-50, -30] }), props: [bl('handN', [1, 16])], arrows: [{ a: 'handF', ao: [6, 34], b: 'handN', bo: [-9, 22], c: 7 }] }]
+    },
+    {
+      id: 'sk_btl_cross', name: 'Between the legs into crossover', cat: 'skill', log: 'reps', rest: 0, dose: '5 each direction, finish at the rim',
+      purpose: 'A two-move combo. The first move shifts the defender\'s weight one way, and the second takes you the other way.',
+      steps: ['Dribble at a cone with your right hand.', 'Step your left foot forward and put the ball between your legs, right hand to left hand.', 'As the defender shifts, cross the ball straight back low in front, left hand to right hand.', 'Explode right, your strong side, and finish at the rim.', 'Repeat the other way: between the legs left to right, cross back to the left, finish left-handed.'],
+      mistakes: ['Pausing between the two moves.', 'Standing up tall as the ball goes between your legs.', 'Looking down at the ball.'],
+      mods: ['Do the combo standing still until it is one rhythm: through, cross.'],
+      harder: ['Add a hesitation first.', 'Change the order: crossover first, then between the legs.', 'Against a live defender at half effort.'],
+      frames: [{ label: 'Through the legs', pose: m(HND, { legN: [32, -6], legF: [-32, 6], armF: [-22, 6], armN: [30, 0] }), props: [{ t: 'ball', x: 60, y: 116, front: true }], arrows: [{ a: [42, 106], b: [78, 106] }] }, { label: 'Cross back and go', pose: m(HND, { torso: 188, armF: [-38, -6], armN: [50, 30] }), props: [bl('handF', [-1, 14])], arrows: [{ a: 'handN', ao: [-6, 28], b: 'handF', bo: [9, 22], c: -7 }] }]
+    },
+    {
+      id: 'sk_floater_form', name: 'Floater: form shots', cat: 'skill', log: 'reps', rest: 0, dose: '10 makes on each side of the lane',
+      purpose: 'The shot for when the rim is packed. You release it early and high, before the shot blocker can reach it.',
+      steps: ['Stand 6–8 feet from the rim, just inside the dotted line.', 'Take a short one-two step and jump off two feet (easier to control) or one foot.', 'Lift the ball with one hand, elbow under it, and push it up, not out. Think high and soft, with very little wrist snap.', 'The ball should peak well above the rim and drop straight in.', 'Land where you took off. Do not drift into the big man.'],
+      mistakes: ['Shooting it flat, like a normal jump shot.', 'Drifting forward into the defender.', 'Rushing: the floater is a touch shot.'],
+      mods: ['Start 3–4 feet from the rim with no jump, just the high one-hand push.'],
+      harder: ['Step back to the free-throw line.', 'Use the left hand on the left side.', 'Have a friend hold a hand or a broom up near the rim to shoot over.'],
+      frames: [{ label: 'Short step, go up', pose: { torso: 174, legN: [32, -10, 90], legF: [20, -14, 90], armN: [95, 160], armF: [80, 140], x: 40 }, props: [bl('handN', [0, -7]), HOOP] }, { label: 'High, soft', pose: FLOAT, props: [bl('handN', [4, -7]), HOOP], arrows: [{ a: 'handN', ao: [11, -9], b: [92, 27], c: -9, dash: true }] }]
+    },
+    {
+      id: 'sk_drive_floater', name: 'Drive into floater', cat: 'skill', log: 'reps', rest: 0, dose: '10 makes, alternating sides',
+      purpose: 'Puts the floater into your real game: you drive hard, see the paint is full, and stop short to float it instead of passing out.',
+      steps: ['Start on the wing behind the three-point line.', 'Take two hard dribbles toward the rim, the way you normally drive.', 'Around the dotted line, stop short with a quick one-two or a jump stop.', 'Go straight up and float it high over an imaginary shot blocker.', 'Alternate: right wing, then left wing.'],
+      mistakes: ['Driving all the way to the rim out of habit.', 'Floating while still moving forward at full speed.', 'Deciding too late.'],
+      mods: ['Walk the footwork first: two dribbles, stop, float.'],
+      harder: ['Add a hesitation or crossover before the drive.', 'Put a chair at the rim as the shot blocker.', 'Read a friend: if they stay back, floater. If they step up, go by for the layup.'],
+      frames: [{ label: 'Two hard dribbles', pose: DRIVE, props: [bl('handN', [4, 14])], arrows: [{ a: [12, 22], b: [70, 22] }] }, { label: 'Stop short', pose: m(DIP, { torso: 150, armN: [45, 105], armF: [38, 98] }), props: [bl('handN', [3, -3])] }, { label: 'Float it', pose: FLOAT, props: [bl('handN', [4, -7]), HOOP], arrows: [{ a: 'handN', ao: [11, -9], b: [92, 27], c: -9, dash: true }] }]
+    },
+    {
+      id: 'sk_pullup', name: 'One-dribble pull-up', cat: 'skill', log: 'reps', rest: 0, dose: '10 makes going right, 10 going left',
+      purpose: 'The simplest shot off the dribble, and the closest to the catch-and-shoot you already trust. One dribble, stop, and shoot your normal shot.',
+      steps: ['Start at the three-point line in a ready position, as if you just caught the ball.', 'Take one hard dribble toward the elbow.', 'Plant your inside foot, then your outside foot (a one-two), and get square and balanced.', 'Rise and shoot your normal jump shot from 12–15 feet.', 'Ten makes going right, ten going left.'],
+      mistakes: ['Drifting sideways on the shot.', 'A soft dribble that leaves the ball low and late.', 'Changing your shooting form because you moved first.'],
+      mods: ['One dribble, stop and hold, without shooting, until the stop is balanced.'],
+      harder: ['Shot fake first, then the one-dribble pull-up.', 'Two dribbles.', 'Add a hesitation or crossover into the pull-up.'],
+      frames: [{ label: 'One hard dribble', pose: DRIVE, props: [bl('handN', [4, 14])], arrows: [{ a: [12, 22], b: [70, 22] }] }, { label: 'Rise, shoot', pose: m(SHOOT, { lift: 4, legN: [6, 0, 40], legF: [2, -3, 40], x: 50 }), props: [bl('handN', [1, -8]), HOOP] }]
+    },
+    {
+      id: 'sk_catch_shoot', name: 'Catch-and-shoot: 5 spots', cat: 'skill', log: 'reps', rest: 0, dose: '5 makes at each of 5 spots',
+      purpose: 'This is your best weapon, so keep it sharp. The other drills add options. This one keeps your base.',
+      steps: ['Five spots: both corners, both wings and the top of the key.', 'Spin the ball out to yourself, or have a friend pass, and catch it with your feet and hands ready.', 'Step into the shot in one motion: no extra dip or dribble.', 'Five makes, then move to the next spot.'],
+      mistakes: ['Catching flat-footed and then getting ready.', 'Rushing the release.', 'Fading backward.'],
+      mods: ['Step in to mid-range if the three is short today.'],
+      harder: ['Jog in from half court to each catch.', 'Count makes out of 25 attempts and try to beat it.', 'Catch, shot fake, one-dribble pull-up on every other rep.'],
+      frames: [{ label: 'Feet and hands ready', pose: m(ATH, { armN: [75, 125], armF: [65, 115], x: 30 }), props: [{ t: 'ball', x: 108, y: 48, front: true }], arrows: [{ a: [100, 50], b: 'handN', bo: [9, -1], dash: true }] }, { label: 'One motion', pose: m(SHOOT, { x: 44 }), props: [bl('handN', [1, -8]), HOOP] }]
+    },
+    {
+      id: 'sk_free_throws', name: 'Free throws when tired', cat: 'skill', log: 'reps', rest: 0, dose: '10 shots to finish, count your makes',
+      purpose: 'You get fouled a lot driving to the rim. Free throws while you are breathing hard are free points in a real game.',
+      steps: ['Do these last, while you are still breathing hard.', 'Use the same routine every time: the same number of dribbles, a breath, then shoot.', 'Two shots at a time, then step off the line and back on, like a real trip to the line.', 'Count how many you make out of 10.'],
+      mistakes: ['Rushing because you are tired.', 'Changing your routine from shot to shot.'],
+      mods: ['Shoot five instead of ten on a short day.'],
+      harder: ['Run to half court and back between each pair.', 'Do not leave until you make two in a row.'],
+      frames: [{ label: 'Same routine', pose: { torso: 170, legN: [20, -8, 90], legF: [16, -10, 90], armN: [42, 92], armF: [36, 86], x: 44 }, props: [bl('handN', [3, 8]), HOOP] }, { label: 'Hold it', pose: m(SHOOT, { armN: [125, 140], armF: [100, 135], x: 38 }), props: [bl('handN', [5, -7]), HOOP], arrows: [{ a: 'handN', ao: [12, -9], b: [91, 27], c: -9, dash: true }] }]
+    }
+  );
+
   const byId = {};
   list.forEach(e => (byId[e.id] = e));
-  const CAT_LABEL = { cardio: 'Conditioning', mobility: 'Mobility', lower: 'Lower body', plyo: 'Jump / plyometric', agility: 'Agility', upper: 'Upper body', core: 'Core', rehab: 'Elbow — prescribed', 'rehab-add': 'Elbow — additional (needs physio approval)', game: 'Basketball' };
+  const CAT_LABEL = { cardio: 'Conditioning', mobility: 'Mobility', lower: 'Lower body', plyo: 'Jump / plyometric', agility: 'Agility', upper: 'Upper body', core: 'Core', rehab: 'Elbow — prescribed', 'rehab-add': 'Elbow — additional (needs physio approval)', game: 'Basketball', skill: 'Basketball skill' };
   return { list, byId, CAT_LABEL };
 })();
 
@@ -1286,7 +1396,7 @@ const PROGRAM = (() => {
 /* ---- core.js ---- */
 /* HoopLab — core: utilities, storage, photos DB, charts, icons, timer, sheets */
 'use strict';
-const APP_VERSION = '1.4.1';
+const APP_VERSION = '1.5.0';
 const LS_KEY = 'hooplab.v1';
 
 /* ---------- dates & utils ---------- */
@@ -1320,7 +1430,7 @@ function defaultState() {
     program: { week: 1, startDate: mondayOf(t), deload: false, history: [] },
     readiness: {}, workouts: {}, customRx: {}, games: [], elbow: {}, rehab: {}, heat: {}, extraApproval: {},
     jumps: [], milestones: {}, plyo: { unlocked: { 1: true }, criteria: {}, log: {} },
-    protein: {}, weights: [], notes: [],
+    protein: {}, weights: [], notes: [], skills: { log: [] },
     coach: { auto: true, loads: {}, history: [], pending: [], byKey: {}, ai: {} }
   };
 }
@@ -1924,8 +2034,9 @@ CHG.heat = el => { const d = el.dataset.date; if (el.checked) S.heat[d] = true; 
 
 /* ================= TRAINING ================= */
 function vTrain() {
-  let h = `<div class="page-head row between"><h1>Training</h1><button class="btn sm" data-act="coachOpen">${IC.bolt} Coach</button></div><div class="seg"><button class="${ui.trainView === 'week' ? 'on' : ''}" data-act="trainView" data-v="week">Plan</button><button class="${ui.trainView === 'program' ? 'on' : ''}" data-act="trainView" data-v="program">Program</button><button class="${ui.trainView === 'lib' ? 'on' : ''}" data-act="trainView" data-v="lib">Library</button></div>`;
+  let h = `<div class="page-head row between"><h1>Training</h1><button class="btn sm" data-act="coachOpen">${IC.bolt} Coach</button></div><div class="seg"><button class="${ui.trainView === 'week' ? 'on' : ''}" data-act="trainView" data-v="week">Plan</button><button class="${ui.trainView === 'skills' ? 'on' : ''}" data-act="trainView" data-v="skills">Skills</button><button class="${ui.trainView === 'program' ? 'on' : ''}" data-act="trainView" data-v="program">Program</button><button class="${ui.trainView === 'lib' ? 'on' : ''}" data-act="trainView" data-v="lib">Library</button></div>`;
   if (ui.trainView === 'lib') return h + `<div style="height:14px"></div>` + vLibrary();
+  if (ui.trainView === 'skills') return h + `<div style="height:14px"></div>` + vSkills();
   if (ui.trainView === 'program') return h + `<div style="height:14px"></div>` + vProgram();
   const sel = ui.trainDate, mon = mondayOf(sel), t = today();
   h += `<div class="wknav"><button class="iconbtn" data-act="wkNav" data-d="-7" aria-label="Previous week">${IC.back}</button><div class="lab">${fmtD(mon)} – ${fmtD(addDays(mon, 6))}${mon === mondayOf(t) ? ' <span class="muted">· This week</span>' : ''}</div><button class="iconbtn" data-act="wkNav" data-d="7" aria-label="Next week">${IC.chev}</button></div>`;
@@ -2029,7 +2140,8 @@ function exSheetHTML(id, date) {
       <label class="f">Reps / time</label><input type="text" name="reps" value="${esc(rx.reps)}"><label class="f">Load / target</label><input type="text" name="load" value="${esc(rx.load)}" placeholder="e.g. 35 lb, light">
       <p class="small muted">Applies to this exercise on ${PROGRAM.DAY_NAMES[pl.day]}s in the ${PROGRAM.PHASES[pl.phase].name} phase.</p>
       <div class="row"><button class="btn primary grow" data-act="rxSave" data-ex="${id}" data-date="${date}">Save</button><button class="btn" data-act="rxReset" data-ex="${id}" data-date="${date}">Reset default</button><button class="btn ghost" data-act="rxEdit">Cancel</button></div></div>`;
-  } else if (ex.rxText) h += `<div class="card flat tight" style="margin-top:10px"><div class="muted small">Prescription (unchanged from your program)</div><b>${ex.rxText}</b></div>`;
+  } else if (ex.dose) h += `<div class="card flat tight" style="margin-top:10px"><div class="muted small">In your skill session</div><b>${ex.dose}</b></div>`;
+  else if (ex.rxText) h += `<div class="card flat tight" style="margin-top:10px"><div class="muted small">Prescription (unchanged from your program)</div><b>${ex.rxText}</b></div>`;
   h += `<div class="figwrap">${FIG.render(ex.frames, { alt: ex.name })}</div>`;
   const hasLog = !!(date && it);
   if (hasLog) h += logSection(ex, date, rx, pl) + `<div class="divider"></div>`;
@@ -2044,6 +2156,8 @@ function exSheetHTML(id, date) {
   }
   if (ex.mistakes && ex.mistakes.length) h += `<h4 style="margin-top:12px">Common mistakes</h4><ul class="bul">${ex.mistakes.map(s => `<li>${s}</li>`).join('')}</ul>`;
   if (ex.mods && ex.mods.length) h += `<h4 style="margin-top:12px">Modifications</h4><ul class="bul">${ex.mods.map(s => `<li>${s}</li>`).join('')}</ul>`;
+  if (ex.harder && ex.harder.length) h += `<h4 style="margin-top:12px">Make it harder</h4><ol class="steps">${ex.harder.map(s => `<li>${s}</li>`).join('')}</ol>`;
+  if (ex.cat === 'skill') h += notice('info', 'Right elbow: keep discomfort below 4/10. If this brings symptoms on, cut the right-hand reps and keep the left-hand work.');
   if (ex.cat === 'rehab-add') h += notice('danger', '<b>Starting dose:</b> not pre-filled — the right effort, hold time and repetitions for a partial tear depend on your assessment. Loading and progression require clinician approval. These exercises are not presented as proven treatment for your specific tear or as a substitute for physiotherapy.');
   if (['upper'].includes(ex.cat)) h += notice('warn', 'Right elbow: modify or omit if this provokes symptoms. Use comfortable grips and controlled movement.');
   if (ex.cat === 'plyo') h += notice('info', 'Rest 60–120 s between demanding sets. Stop when jump height, landing quality or coordination drops. No rim hanging or forceful right-hand gripping until clinically cleared.');
@@ -2144,8 +2258,8 @@ ACT.rxReset = el => { const d = el.dataset.date, pl = planFor(d); delete S.custo
 
 /* ---------- library ---------- */
 function vLibrary() {
-  const cats = ['all', 'lower', 'plyo', 'agility', 'cardio', 'upper', 'core', 'mobility', 'game', 'rehab', 'rehab-add'];
-  const lab = { all: 'All', lower: 'Lower', plyo: 'Jumps', agility: 'Agility', cardio: 'Cardio', upper: 'Upper', core: 'Core', mobility: 'Mobility', game: 'Game', rehab: 'Elbow Rx', 'rehab-add': 'Elbow extra' };
+  const cats = ['all', 'lower', 'plyo', 'agility', 'cardio', 'upper', 'core', 'mobility', 'game', 'skill', 'rehab', 'rehab-add'];
+  const lab = { all: 'All', lower: 'Lower', plyo: 'Jumps', agility: 'Agility', cardio: 'Cardio', upper: 'Upper', core: 'Core', mobility: 'Mobility', game: 'Game', skill: 'Skills', rehab: 'Elbow Rx', 'rehab-add': 'Elbow extra' };
   let h = `<div class="seg scroll" style="margin-bottom:12px">${cats.map(c => `<button class="${ui.libCat === c ? 'on' : ''}" data-act="libCat" data-c="${c}">${lab[c]}</button>`).join('')}</div>`;
   const items = EX.list.filter(e => ui.libCat === 'all' || e.cat === ui.libCat);
   h += `<div class="list">${items.map(e => `<div class="li tap" data-act="exOpen" data-ex="${e.id}"><div class="thumb">${thumb(e)}</div><div class="grow"><div class="t">${e.name}</div><div class="s">${EX.CAT_LABEL[e.cat]}</div></div><span class="chev">${IC.chev}</span></div>`).join('')}</div>`;
@@ -2497,6 +2611,38 @@ const RESEARCH = [
 ACT.research = () => openSheet('The research', () => `<p class="small muted">Quotes are copied word-for-word from each paper's published abstract. I have not read the full texts.</p>` +
   RESEARCH.map(sec => `<h4 style="margin-top:14px">${sec.h}</h4>` + sec.items.map(r => `<div class="card tight" style="margin:8px 0"><div style="font-style:italic">“${esc(r.q)}”</div><div class="small muted" style="margin-top:6px">${esc(r.src)}</div><a class="small" href="https://doi.org/${r.doi}" target="_blank" rel="noopener">doi.org/${r.doi}</a></div>`).join('')).join('') +
   `<p class="small faint" style="margin-top:12px">Training research, not medical advice. Your elbow and recovery rules still take priority.</p>`);
+
+/* ---- skills.js ---- */
+/* HoopLab — basketball skill session (court work).
+   Built around the player's game; deliberately not tied to a day of the week. */
+'use strict';
+const SKILL_BLOCKS = [
+  { name: 'Left hand', min: 6, why: 'So defenders can no longer sit on your right.', drills: ['sk_left_pound', 'sk_left_layup'] },
+  { name: 'Shifty moves', min: 10, why: 'Move the defender first, then use your first step.', drills: ['sk_hesi', 'sk_inout', 'sk_cross', 'sk_btl_cross'] },
+  { name: 'When the rim is packed', min: 10, why: 'A floater and a one-dribble pull-up, so you can score instead of passing out.', drills: ['sk_floater_form', 'sk_drive_floater', 'sk_pullup'] },
+  { name: 'Keep your strengths sharp', min: 6, why: 'Your catch-and-shoot, and the free throws you earn by getting fouled.', drills: ['sk_catch_shoot', 'sk_free_throws'] }
+];
+function skillLog() { if (!S.skills) S.skills = { log: [] }; if (!S.skills.log) S.skills.log = []; return S.skills.log; }
+function vSkills() {
+  const log = skillLog(), t = today(), doneToday = log.includes(t), mon = mondayOf(t);
+  const wk = log.filter(d => d >= mon && d <= addDays(mon, 6)).length;
+  let h = `<div class="card hero"><div class="eyebrow acc">Court session · about 30 min</div><h2>Skill work</h2>
+    <p class="small muted">Built around your game. There is no set day: do it whenever you get court time.</p>
+    <button class="btn ${doneToday ? '' : 'primary'} block" data-act="skillDone">${doneToday ? 'Logged today · tap to undo' : 'Log today\'s session'}</button>
+    <div class="small muted" style="margin-top:10px;text-align:center" id="skillCount">${log.length ? `${wk} this week · ${log.length} in total · last ${fmtD(log[log.length - 1])}` : 'No sessions logged yet'}</div></div>`;
+  SKILL_BLOCKS.forEach(b => {
+    h += secTitle(b.name, `<span class="small muted">${b.min} min</span>`) + `<p class="small muted" style="margin:-4px 2px 10px">${b.why}</p>`;
+    h += `<div class="list">${b.drills.map(id => { const ex = EX.byId[id]; return `<div class="li tap" data-act="exOpen" data-ex="${id}"><div class="thumb">${thumb(ex)}</div><div class="grow"><div class="t">${ex.name}</div><div class="s">${ex.dose}</div></div><span class="chev">${IC.chev}</span></div>`; }).join('')}</div>`;
+  });
+  h += secTitle('Good to know');
+  h += `<div class="card"><ul class="bul small" style="margin-top:0"><li><b>Short on time?</b> Do the first drill in each block (about 12 minutes).</li><li><b>Making it harder:</b> when a drill feels clean about 8 times out of 10, open it and move to the next "Make it harder" step.</li><li><b>Monday</b> is the day before your game: dribbling and set shooting only, no drives, layups or floaters.</li><li><b>Thursday and Saturday:</b> do your vertical workout first, while your legs are fresh.</li><li><b>Right elbow:</b> keep discomfort below 4/10. If dribbling or shooting brings symptoms on, cut the right-hand reps and keep the left-hand work. Ask your physiotherapist how much shooting is right for you.</li></ul></div>`;
+  return h;
+}
+ACT.skillDone = () => {
+  const log = skillLog(), t = today(), i = log.indexOf(t);
+  if (i >= 0) log.splice(i, 1); else { log.push(t); log.sort(); }
+  commit(); toast(i >= 0 ? 'Skill session removed' : 'Skill session logged');
+};
 
 /* ---- coach.js ---- */
 /* HoopLab — Adaptive Coach (on-device rules) + AI Coach (Claude, opt-in).
