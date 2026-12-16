@@ -6,16 +6,17 @@ METHOD:PUBLISH
 X-WR-CALNAME:HoopLab weekly check
 BEGIN:VEVENT
 UID:hooplab-weekly-1815@hooplab.local
-DTSTAMP:20261216T000000Z
+DTSTAMP:20261217T000000Z
+SEQUENCE:1
 DTSTART:20261220T181500
 DTEND:20261220T182500
 RRULE:FREQ=WEEKLY;BYDAY=SU
-SUMMARY:HoopLab: Weekly check
+SUMMARY:Weekly check
 DESCRIPTION:Weigh in (morning\, before eating)\, choose progress\, repeat
   or ease off for next week\, and back up your data.
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:HoopLab: Weekly check
+DESCRIPTION:Weekly check
 TRIGGER:PT0M
 END:VALARM
 END:VEVENT

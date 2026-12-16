@@ -546,6 +546,23 @@ button.stat.tile:active{transform:scale(.97);background:var(--surface2)}
 .rehab-today .li .thumb{width:46px;height:46px}
 .rehab-today .li .t{font-size:15.5px;line-height:1.25}
 
+/* ---- v1.9: stretch blocks in the day view ---- */
+.stblock{padding:0;overflow:hidden;margin-bottom:12px}
+.sthead{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;min-height:58px}
+.sthead .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sthead .grow{min-width:0}
+.sthead:active{background:var(--surface2)}
+.sthead .ic{width:38px;height:38px;border-radius:12px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;flex:none}
+.stblock.post .sthead .ic{background:rgba(77,163,255,.16);color:var(--acc2)}
+.sthead .ic svg{width:21px;height:21px}
+.sthead .chev{color:var(--faint);display:grid}
+.sthead .chev svg{width:18px;height:18px;transition:transform .2s var(--ease)}
+.sthead .chev.down svg{transform:rotate(90deg)}
+.stblock.isdone .sthead b{color:var(--muted)}
+.stnote{margin:0;padding:2px 16px 10px}
+.stlist+.stnote{padding-top:10px}
+.stlist .li:first-child::before{content:"";position:absolute;top:0;left:14px;right:0;height:.5px;background:var(--border)}
+
 </style>
 </head>
 <body>
@@ -919,6 +936,138 @@ const EX = (() => {
       frames: [
         { label: 'Start', pose: { x: 54, torso: 180, legN: [85, 0, 90], legF: [-8, -90, -90], armN: [60, 80], armF: [55, 75] }, props: [{ t: 'wall', x: 100 }] },
         { label: 'Knee to wall', pose: { x: 54, torso: 175, legN: [90, 25, 90], legF: [-15, -95, -90], armN: [60, 85], armF: [55, 80] }, props: [{ t: 'wall', x: 100 }], arrows: [{ a: 'kneeN', ao: [-14, -12], b: 'kneeN', bo: [2, -12], m: 1 }] }
+      ]
+    },
+    /* ---- moving stretches (before training) ---- */
+    {
+      id: 'dyn_leg_swing', name: 'Leg swings', cat: 'mobility', log: 'check', rest: 0, hold: '10 swings per leg',
+      purpose: 'Loosens the hamstrings and the front of the hip with movement, so your legs feel free before you squat, jump or run.',
+      steps: ['Stand side-on to a wall or rack. Rest your LEFT hand on it for balance.', 'Stand tall on one leg and swing the other leg forward and back like a pendulum.', 'Start small. Let each swing go a little higher as it loosens.', 'Keep your chest tall. The leg moves, the back does not.', '10 swings, then turn around and do the other leg.'],
+      mistakes: ['Kicking as high as you can from the first rep.', 'Leaning back and forth with the swing.'], mods: ['Tight hamstrings: bend the knee a little on the way forward.', 'Turn to face the wall and swing the leg side to side across your body for the inner thigh.'],
+      frames: [
+        { label: 'Swing forward', pose: { x: 52, torso: 180, legF: [0, 0, 90], legN: [62, 58, 110], armN: [-20, -10], armF: [70, 85] }, props: [{ t: 'wall', x: 104 }], arrows: [{ a: 'ankleN', ao: [-22, 22], b: 'ankleN', bo: [0, -10], c: -8, m: 1 }] },
+        { label: 'Swing back', pose: { x: 52, torso: 176, legF: [0, 0, 90], legN: [-32, -55, 60], armN: [20, 15], armF: [70, 85] }, props: [{ t: 'wall', x: 104 }], arrows: [{ a: 'ankleN', ao: [24, 14], b: 'ankleN', bo: [2, -8], c: 8, m: 1 }] }
+      ]
+    },
+    {
+      id: 'dyn_lunge_reach', name: 'Reverse lunge with reach', cat: 'mobility', log: 'check', rest: 0, hold: '5 per side, slow',
+      purpose: 'Opens the hip flexors and quads of the back leg while warming up the front leg. A moving version of the hip flexor stretch.',
+      steps: ['Stand tall, feet hip-width.', 'Step one foot back into a long lunge and lower the back knee toward the floor.', 'Squeeze the glute of the back leg and reach both arms up to the ceiling.', 'Pause for 2 seconds. You should feel the front of the back hip open.', 'Push through the front foot to stand. Alternate sides, 5 each.'],
+      mistakes: ['Arching the lower back to reach higher.', 'Front knee caving inward.', 'Rushing. The pause is where it works.'], mods: ['Shorter step and a higher back knee if your knees complain.', 'Hands on hips instead of overhead if your shoulders are tight.'],
+      frames: [
+        { label: 'Stand tall', pose: m(STAND, {}) },
+        { label: 'Step back, reach up', pose: { torso: 180, legN: [78, 2, 90], legF: [-28, -78, 10], armN: [172, 176], armF: [166, 170] }, arrows: [{ a: 'handN', ao: [12, 14], b: 'handN', bo: [12, -6], m: 1 }, { a: 'hip', ao: [-16, 8], b: 'hip', bo: [-2, 8], m: 1 }] }
+      ]
+    },
+    {
+      id: 'dyn_squat_pry', name: 'Deep squat hold', cat: 'mobility', log: 'check', rest: 0, hold: '5 slow squats, 5 s at the bottom',
+      purpose: 'Opens the hips, inner thighs and ankles in the exact position you squat and land in. Good for thick, tight legs.',
+      steps: ['Feet a little wider than shoulder-width, toes turned out slightly.', 'Sink slowly into the deepest squat you can keep your heels down in.', 'Bring your elbows inside your knees and gently press the knees out.', 'Stay for 5 seconds, shifting your weight a little side to side.', 'Stand up and repeat 5 times.'],
+      mistakes: ['Heels lifting.', 'Rounding hard through the lower back.', 'Dropping in fast and bouncing.'], mods: ['Hold a rack or post with your LEFT hand and sit back.', 'Put a small plate under each heel if your ankles are stiff.'],
+      frames: [
+        { label: 'Sink down', pose: { torso: 158, legN: [102, -38, 90], legF: [100, -40, 90], armN: [48, 118], armF: [46, 120] }, arrows: [{ a: 'hip', ao: [-16, -26], b: 'hip', bo: [-16, -4], m: 1 }] },
+        { label: 'Press knees out', pose: { front: true, torso: 180, legN: [68, -28], legF: [-68, 28], armN: [22, -62], armF: [-22, 62] }, arrows: [{ a: 'kneeN', ao: [2, -12], b: 'kneeN', bo: [16, -12], m: 1 }, { a: 'kneeF', ao: [-2, -12], b: 'kneeF', bo: [-16, -12], m: 1 }] }
+      ]
+    },
+    {
+      id: 'dyn_arm_circle', name: 'Arm circles and swings', cat: 'mobility', log: 'check', rest: 0, hold: '10 circles each way, then 10 swings',
+      purpose: 'Warms the shoulders and opens the chest before pressing and pulling. Nothing is held in the hands, so the elbow is not loaded.',
+      steps: ['Stand tall with your arms straight out to the sides.', 'Draw 10 slow circles forward, starting small and growing.', 'Draw 10 circles backward.', 'Then swing both arms open wide and across your chest, like giving yourself a hug, 10 times.', 'Keep your hands relaxed and open throughout.'],
+      mistakes: ['Fast, jerky circles.', 'Shrugging the shoulders up to the ears.', 'Making fists.'], mods: ['Smaller circles if a shoulder pinches.', 'If the right elbow is sore, do the circles with that arm slightly bent and relaxed.'],
+      frames: [
+        { label: 'Circles', pose: { front: true, torso: 180, legN: [8, 2], legF: [-8, -2], armN: [90, 90], armF: [-90, -90] }, arrows: [{ a: 'handN', ao: [2, -12], b: 'handN', bo: [2, 12], c: -12, m: 1 }, { a: 'handF', ao: [-2, -12], b: 'handF', bo: [-2, 12], c: 12, m: 1 }] },
+        { label: 'Open wide, then hug', pose: { front: true, torso: 180, legN: [8, 2], legF: [-8, -2], armN: [105, 125], armF: [-105, -125] }, arrows: [{ a: [84, 62], b: [66, 70], m: 1 }, { a: [36, 62], b: [54, 70], m: 1 }] }
+      ]
+    },
+    {
+      id: 'dyn_wall_slide', name: 'Wall slides', cat: 'mobility', log: 'check', rest: 0, hold: '8 slow reps',
+      purpose: 'Gets the shoulder blades and upper back moving so pressing and pulling feel smoother.',
+      steps: ['Stand with your back, head and hips against a wall, feet a small step forward.', 'Raise your arms into a "W": elbows bent, backs of the arms resting lightly on the wall.', 'Slide your arms up toward a "Y" as far as you can while keeping your ribs down.', 'Slide back down to the "W" and squeeze your shoulder blades gently.', '8 slow reps. Nothing here should load the right elbow.'],
+      mistakes: ['Arching the lower back off the wall.', 'Forcing the arms flat against the wall.'], mods: ['Arms a little in front of the wall if your shoulders are tight.', 'Lie on your back on the floor and do the same movement.'],
+      frames: [
+        { label: '"W"', pose: { front: true, torso: 180, legN: [8, 2], legF: [-8, -2], armN: [72, 172], armF: [-72, -172] } },
+        { label: 'Slide up to "Y"', pose: { front: true, torso: 180, legN: [8, 2], legF: [-8, -2], armN: [140, 160], armF: [-140, -160] }, arrows: [{ a: 'handN', ao: [10, 14], b: 'handN', bo: [10, -4], m: 1 }, { a: 'handF', ao: [-10, 14], b: 'handF', bo: [-10, -4], m: 1 }] }
+      ]
+    },
+    /* ---- held stretches (after training) ---- */
+    {
+      id: 'st_couch', name: 'Couch stretch (quads)', cat: 'mobility', log: 'check', rest: 0, hold: '30–45 s per side',
+      purpose: 'The strongest stretch for the quads and hip flexors, which do most of the work when you squat, jump and play. No hands needed.',
+      steps: ['Kneel in front of a bench with a pad under your knee.', 'Place the top of your back foot on the bench behind you. Front foot flat on the floor.', 'Squeeze the glute of the back leg and tuck your pelvis under.', 'Bring your chest up tall until you feel a strong stretch down the front of the back thigh.', 'Breathe slowly for 30–45 seconds. Switch sides.'],
+      mistakes: ['Arching the lower back instead of tucking the pelvis.', 'Forcing through knee pain.', 'Holding your breath.'], mods: ['Too strong: keep the back foot on the floor (the half-kneeling hip flexor stretch).', 'Lean forward onto your front thigh to ease it.', 'Standing version: hold a rack with your LEFT hand and rest the back foot on a bench behind you.'],
+      frames: [
+        { label: 'Back foot on the bench', pose: { x: 66, torso: 160, legN: [84, 0, 90], legF: [-14, -150, -110], armN: [40, 70], armF: [38, 72] }, props: [{ t: 'box', x: 22, w: 24, h: 26 }] },
+        { label: 'Tuck and sit tall', pose: { x: 66, torso: 180, legN: [84, 0, 90], legF: [-16, -152, -110], armN: [-10, 30], armF: [-8, 32] }, props: [{ t: 'box', x: 22, w: 24, h: 26 }], arrows: [{ a: 'sh', ao: [16, 4], b: 'sh', bo: [6, -10], c: 6, m: 1 }] }
+      ]
+    },
+    {
+      id: 'st_hamstring', name: 'Hamstring stretch, heel on a step', cat: 'mobility', log: 'check', rest: 0, hold: '30–45 s per side',
+      purpose: 'Lengthens the hamstrings after squats, RDLs, jumping and running, without rounding your back or gripping anything.',
+      steps: ['Rest one heel on a low step or bench, leg straight, toes pointing up.', 'Hands on your hips. Stand tall on the other leg.', 'Push your hips back and tip your chest forward with a flat back.', 'Stop when you feel the stretch in the back of the raised thigh.', 'Breathe slowly for 30–45 seconds. Switch sides.'],
+      mistakes: ['Rounding the back to get lower.', 'Locking the knee hard.', 'Bouncing.'], mods: ['Use a lower step, or the floor, if it is too strong.', 'Soften the raised knee slightly if you feel it behind the knee rather than in the thigh.'],
+      frames: [
+        { label: 'Heel up, stand tall', pose: { x: 44, torso: 178, legF: [0, 0, 90], legN: [50, 50, 150], armN: [-28, 48], armF: [-26, 50] }, props: [{ t: 'box', x: 70, w: 26, h: 16 }] },
+        { label: 'Hips back, chest forward', pose: { x: 44, torso: 138, legF: [-6, -6, 90], legN: [46, 46, 150], armN: [-10, 60], armF: [-8, 62] }, props: [{ t: 'box', x: 70, w: 26, h: 16 }], arrows: [{ a: 'hip', ao: [-6, -12], b: 'hip', bo: [-22, -12], m: 1 }] }
+      ]
+    },
+    {
+      id: 'st_calf', name: 'Calf stretch on a step', cat: 'mobility', log: 'check', rest: 0, hold: '30 s straight knee + 30 s bent knee, per side',
+      purpose: 'Calves and Achilles tendons take every jump, landing and push-off. Straight knee reaches the upper calf, bent knee the lower calf.',
+      steps: ['Stand on a step with the ball of one foot on the edge. Hold a rail lightly with your LEFT hand.', 'Let that heel sink slowly below the step with the knee straight.', 'Hold 30 seconds, breathing slowly.', 'Now bend that knee a little and hold another 30 seconds. The stretch moves lower.', 'Switch sides.'],
+      mistakes: ['Dropping fast or bouncing at the bottom.', 'Letting the foot roll outward.'], mods: ['On the floor: stand in a long stride, back heel down, and lean your hips forward.', 'If your Achilles is sore, keep it gentle and skip the bent-knee part.'],
+      frames: [
+        { label: 'Heel down, knee straight', pose: { x: 50, lift: 7, torso: 180, legN: [0, 0, 118], legF: [30, -22, 90], armN: [8, 4], armF: [60, 80] }, props: [{ t: 'box', x: 51, w: 46, h: 11 }], arrows: [{ a: 'ankleN', ao: [-12, -10], b: 'ankleN', bo: [-12, 4], m: 1 }] },
+        { label: 'Then knee bent', pose: { x: 50, lift: 7, torso: 176, legN: [22, -22, 122], legF: [34, -24, 90], armN: [8, 4], armF: [60, 80] }, props: [{ t: 'box', x: 51, w: 46, h: 11 }], arrows: [{ a: 'kneeN', ao: [4, -12], b: 'kneeN', bo: [16, -8], m: 1 }] }
+      ]
+    },
+    {
+      id: 'st_figure4', name: 'Seated figure-4 (glutes)', cat: 'mobility', log: 'check', rest: 0, hold: '30–45 s per side',
+      purpose: 'Stretches the glutes and the deep hip rotators, which tighten up from squatting, jumping and defensive slides.',
+      steps: ['Sit tall on a bench with both feet flat.', 'Cross one ankle over the opposite knee so your legs make a "4".', 'Let the raised knee relax down toward the floor.', 'Keep your back flat and lean your chest forward until you feel the stretch deep in the hip.', 'Breathe slowly for 30–45 seconds. Switch sides.'],
+      mistakes: ['Rounding the back instead of leaning from the hips.', 'Pushing the knee down hard with your hand.'], mods: ['Sit more upright if it is too strong.', 'On the floor: lie on your back with the same leg position and rest the lower foot on a wall.'],
+      frames: [
+        { label: 'Ankle over knee', pose: { hip: [46, 106], torso: 178, legF: [90, 0, 90], legN: [142, 35, 90], armN: [40, 70], armF: [38, 72] }, props: [{ t: 'bench', x: 22, y: 113, w: 40 }] },
+        { label: 'Lean forward, flat back', pose: { hip: [46, 106], torso: 142, legF: [90, 0, 90], legN: [142, 35, 90], armN: [30, 60], armF: [28, 62] }, props: [{ t: 'bench', x: 22, y: 113, w: 40 }], arrows: [{ a: 'head', ao: [-8, -16], b: 'head', bo: [8, -12], c: -4, m: 1 }] }
+      ]
+    },
+    {
+      id: 'st_adductor', name: 'Side lunge stretch (inner thigh)', cat: 'mobility', log: 'check', rest: 0, hold: '30 s per side',
+      purpose: 'Opens the inner thighs (adductors), which work hard in wide squats, lateral slides and changes of direction.',
+      steps: ['Stand with your feet wide, toes pointing forward. Hands on your hips.', 'Bend one knee and shift your hips toward that side.', 'Keep the other leg straight with the whole foot on the floor.', 'Sit your hips back slightly until you feel the stretch along the inside of the straight leg.', 'Hold 30 seconds. Shift to the other side.'],
+      mistakes: ['Letting the bent knee cave inward.', 'Lifting the heel of the bent leg.', 'Bouncing.'], mods: ['Narrower stance and less depth if it is too strong.', 'As a warm-up: shift slowly side to side without holding.'],
+      frames: [
+        { label: 'Wide stance', pose: { front: true, torso: 180, legN: [30, 26], legF: [-30, -26], armN: [22, -45], armF: [-22, 45] } },
+        { label: 'Shift to one side', pose: { front: true, x: 68, torso: 180, legN: [58, -12], legF: [-44, -44], armN: [22, -45], armF: [-22, 45] }, arrows: [{ a: 'hip', ao: [-14, -22], b: 'hip', bo: [6, -22], m: 1 }] }
+      ]
+    },
+    {
+      id: 'st_childs', name: "Child's pose", cat: 'mobility', log: 'check', rest: 0, hold: '45–60 s',
+      purpose: 'A resting stretch for the lower back, lats and hips. Your arms simply rest on the floor, so nothing is loaded.',
+      steps: ['Kneel on a mat with your knees apart and big toes together.', 'Sit your hips back toward your heels.', 'Fold forward and rest your chest between your thighs.', 'Let your arms rest forward on the floor, palms down and relaxed. Do not push through the hands.', 'Breathe slowly into your lower back for 45–60 seconds.'],
+      mistakes: ['Pressing hard into the hands.', 'Holding tension in the shoulders.'], mods: ['Put a pad between your hips and heels if your knees are stiff.', 'If the right elbow or wrist is uncomfortable, rest that arm by your side.'],
+      frames: [
+        { label: 'Kneel', pose: { ground: 'all', torso: 180, legN: [0, -90, -90], legF: [2, -88, -90], armN: [6, 4], armF: [-4, -2] } },
+        { label: 'Sit back and fold', pose: { ground: 'all', torso: 76, headA: 84, legN: [56, -90, -90], legF: [58, -88, -90], armN: [86, 90], armF: [82, 86] }, arrows: [{ a: 'hip', ao: [8, -22], b: 'hip', bo: [-8, -14], m: 1 }] }
+      ]
+    },
+    {
+      id: 'st_chest', name: 'Chest opener, hands behind head', cat: 'mobility', log: 'check', rest: 0, hold: '30 s, twice',
+      purpose: 'Opens the chest and the front of the shoulders after pressing, with no weight through the hands or elbows.',
+      steps: ['Sit or stand tall.', 'Rest your fingertips lightly behind your head. Do not pull on your neck.', 'Draw your elbows wide and gently back.', 'Lift your chest and squeeze your shoulder blades together.', 'Breathe slowly for 30 seconds. Relax, then repeat once.'],
+      mistakes: ['Pushing the head forward.', 'Arching the lower back to fake the stretch.'], mods: ['Lie on your back along a rolled towel with your arms out to the sides, palms up, and let gravity do it.', 'If bending the right elbow fully is uncomfortable, let that arm hang and open only the chest.'],
+      frames: [
+        { label: 'Fingertips behind head', pose: { front: true, torso: 180, legN: [8, 2], legF: [-8, -2], armN: [150, -77], armF: [-150, 77] } },
+        { label: 'Elbows wide and back', pose: { front: true, torso: 180, legN: [8, 2], legF: [-8, -2], armN: [110, -100], armF: [-110, 100] }, arrows: [{ a: 'elbowN', ao: [-8, -10], b: 'elbowN', bo: [8, -10], m: 1 }, { a: 'elbowF', ao: [8, -10], b: 'elbowF', bo: [-8, -10], m: 1 }] }
+      ]
+    },
+    {
+      id: 'st_cross_body', name: 'Cross-body shoulder stretch', cat: 'mobility', log: 'check', rest: 0, hold: '30 s per side',
+      purpose: 'Stretches the back of the shoulder after rows and pulldowns.',
+      steps: ['Stand tall and bring one arm straight across your chest.', 'Hook the other forearm behind it, above the elbow. Hook, do not grip.', 'Gently draw the arm closer to your chest.', 'Keep the shoulder down, away from your ear.', 'Hold 30 seconds. Switch sides.'],
+      mistakes: ['Pulling on the elbow joint itself.', 'Twisting the body instead of moving the arm.', 'Gripping hard with the helping hand.'], mods: ['When the right arm is the helper, keep it relaxed and use only light pressure.', 'Skip the side that bothers your elbow.'],
+      frames: [
+        { label: 'Arm across', pose: { front: true, torso: 180, legN: [8, 2], legF: [-8, -2], armN: [-88, -90], armF: [-6, -4] } },
+        { label: 'Hook and draw in', pose: { front: true, torso: 180, legN: [8, 2], legF: [-8, -2], armN: [-88, -90], armF: [22, 172] }, arrows: [{ a: 'elbowN', ao: [2, 12], b: 'elbowN', bo: [-10, 12], m: 1 }] }
       ]
     },
     /* ================= LOWER BODY STRENGTH ================= */
@@ -1468,10 +1617,39 @@ const PROGRAM = (() => {
     }
   };
 
+  /* Stretching, matched to the day. pre = moving stretches (no long holds before jumping or lifting),
+     post = held stretches. Entries are [exercise id, dose]; without a dose the exercise's own is used.
+     Nothing here stretches or loads the wrist or forearm: that stays with the prescribed elbow rehab. */
+  const HOLD = '30–45 s per side';
+  const STRETCH = {
+    mon: { post: { title: 'Optional easy stretch', mins: 5, note: 'Gentle only. Tomorrow is game day, so nothing forced.', items: [['st_hamstring', '30 s per side'], ['st_figure4', '30 s per side'], ['st_calf', '30 s per side, straight knee'], ['st_childs']] } },
+    tue: { post: { title: 'After the game: stretch', mins: 7, note: 'Do these within about an hour of playing, while your legs are still warm.', items: [['st_calf'], ['st_couch', HOLD], ['st_hamstring', HOLD], ['st_figure4', HOLD], ['st_adductor']] } },
+    wed: {
+      pre: { title: 'Before: loosen up', mins: 2, note: 'Keep them moving. No long holds.', items: [['dyn_leg_swing'], ['dyn_squat_pry']] },
+      post: { title: 'After: long leg stretch', mins: 9, note: 'Your main flexibility session of the week. You are warm and nothing explosive follows, so take your time.', items: [['st_couch', '45 s per side'], ['st_hamstring', '45 s per side'], ['st_calf'], ['st_figure4', '45 s per side'], ['st_adductor', '45 s per side'], ['st_childs']] }
+    },
+    thu: {
+      pre: { title: 'Before: loosen up', mins: 5, note: 'After the bike warm-up. Keep them moving: long holds right before jumping can take a little off your jump.', items: [['dyn_leg_swing'], ['dyn_lunge_reach'], ['dyn_squat_pry'], ['ankle_mobility', '10 per side']] },
+      post: { title: 'After: stretch', mins: 7, note: 'Squats, jumps and RDLs tighten the quads, hamstrings and hips. Hold each one and breathe slowly.', items: [['st_couch', HOLD], ['st_hamstring', HOLD], ['st_figure4', HOLD], ['st_calf'], ['st_adductor']] }
+    },
+    fri: {
+      pre: { title: 'Before: loosen up', mins: 3, note: 'Hands stay open and relaxed. Nothing is gripped.', items: [['dyn_arm_circle'], ['dyn_wall_slide']] },
+      post: { title: 'After: stretch', mins: 4, note: 'Chest, shoulders and back only. Wrist and forearm stretching stays with your prescribed elbow rehab.', items: [['st_chest'], ['st_cross_body'], ['st_childs']] }
+    },
+    sat: {
+      pre: { title: 'Before: loosen up', mins: 5, note: 'After the bike warm-up. Keep them moving: long holds right before jumping can take a little off your jump.', items: [['dyn_leg_swing'], ['dyn_lunge_reach'], ['dyn_squat_pry'], ['ankle_mobility', '10 per side']] },
+      post: { title: 'After: stretch', mins: 6, note: 'Calves first: they took every pogo and landing today.', items: [['st_calf'], ['st_couch', HOLD], ['st_hamstring', HOLD], ['st_figure4', HOLD]] }
+    },
+    sun: {
+      pre: { title: 'Before: loosen up', mins: 4, note: 'Side-to-side work today, so the inner thighs get extra attention.', items: [['dyn_leg_swing'], ['st_adductor', '8 slow shifts per side, no hold'], ['dyn_lunge_reach']] },
+      post: { title: 'After: stretch', mins: 6, note: 'Slides and cuts load the inner thighs and hips.', items: [['st_adductor'], ['st_figure4', HOLD], ['st_calf'], ['hip_mobility', HOLD]] }
+    }
+  };
+
   function plan(day, week) {
     const p = phaseOf(week);
     const t = T[day];
-    return Object.assign({}, t, { day, phase: p, items: t.items(p) });
+    return Object.assign({}, t, { day, phase: p, items: t.items(p), stretch: STRETCH[day] || {} });
   }
 
   /* Readiness: simple, transparent, conservative rules (NOT a medical assessment) */
@@ -1506,7 +1684,7 @@ const PROGRAM = (() => {
 /* ---- core.js ---- */
 /* HoopLab — core: utilities, storage, photos DB, charts, icons, timer, sheets */
 'use strict';
-const APP_VERSION = '1.8.1';
+const APP_VERSION = '1.9.0';
 const LS_KEY = 'hooplab.v1';
 
 /* ---------- dates & utils ---------- */
@@ -1540,7 +1718,7 @@ function defaultState() {
     program: { week: 1, startDate: mondayOf(t), deload: false, history: [] },
     readiness: {}, workouts: {}, customRx: {}, games: [], elbow: {}, rehab: {}, heat: {}, extraApproval: {},
     jumps: [], milestones: {}, plyo: { unlocked: { 1: true }, criteria: {}, log: {} },
-    protein: {}, weights: [], notes: [], skills: { log: [], lvl: {}, rate: {}, shots: {} }, physio: { notes: [], days: 28 }, cal: {},
+    protein: {}, weights: [], notes: [], skills: { log: [], lvl: {}, rate: {}, shots: {} }, physio: { notes: [], days: 28 }, cal: {}, stretch: {},
     coach: { auto: true, loads: {}, history: [], pending: [], byKey: {}, ai: {} }
   };
 }
@@ -2193,6 +2371,7 @@ function vDay(date) {
   if (lvl && pl.type !== 'rest') h += `<div class="ready ${lvl}" style="padding:12px 14px"><div class="lvl">READINESS: ${lvl.toUpperCase()}${S.readiness[date].override ? ' (override)' : ''}</div><div class="small" style="margin-top:3px">${PROGRAM.READY_TEXT[lvl].d}</div></div>`;
   else if (date === today() && pl.type !== 'rest') h += notice('info', `No readiness check-in yet today. <button class="linkbtn" data-act="rdOpen">Check in</button>`);
   if (S.program.deload && isCurrentOrFuture(date) && pl.type === 'train') h += notice('info', '<b>Lighter (deload) week</b> active: one fewer set and fewer jumps are shown.');
+  h += stretchBlock(date, pl, 'pre');
   h += `<div class="list">`;
   pl.items.forEach(it => {
     if (it.ex === 'REHAB') {
@@ -2212,6 +2391,7 @@ function vDay(date) {
     h += g ? `<div class="card tight"><div class="row between"><div><b>Game logged</b><div class="small muted">${g.duration || '—'} min · energy ${g.energy}/5 · RPE ${g.rpe}/10 · ${g.points ?? 0} pts</div></div><button class="btn sm" data-act="gameForm" data-id="${g.id}">Edit</button></div></div>`
       : `<button class="btn primary block" data-act="gameForm" data-date="${date}">${IC.ball} Log game</button>`;
   }
+  h += stretchBlock(date, pl, 'post');
   if (pl.type !== 'rest') {
     const done = !!(w && w.completed);
     h += `<button class="btn block ${done ? 'ok' : 'primary'}" style="margin-top:10px" data-act="sessionToggle" data-date="${date}">${done ? IC.check + ' Session complete — tap to undo' : 'Mark session complete'}</button>`;
@@ -2244,7 +2424,7 @@ function autoComplete(d) {
 }
 
 /* ---------- exercise sheet ---------- */
-ACT.exOpen = el => { ui.editRx = false; ui.skipFor = null; const id = el.dataset.ex, d = el.dataset.date || null; openSheet(EX.byId[id].name, () => exSheetHTML(id, d), { onClose: releaseWake }); if (d) keepAwake(); };
+ACT.exOpen = el => { ui.editRx = false; ui.skipFor = null; ui.holdText = null; const id = el.dataset.ex, d = el.dataset.date || null; openSheet(EX.byId[id].name, () => exSheetHTML(id, d), { onClose: releaseWake }); if (d) keepAwake(); };
 /* keep the screen on while a workout exercise is open (where the browser supports it) */
 let wakeLock = null;
 async function keepAwake() { try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) { wakeLock = null; } }
@@ -2275,7 +2455,8 @@ function exSheetHTML(id, date) {
       <label class="f">Reps / time</label><input type="text" name="reps" value="${esc(rx.reps)}"><label class="f">Load / target</label><input type="text" name="load" value="${esc(rx.load)}" placeholder="e.g. 35 lb, light">
       <p class="small muted">Applies to this exercise on ${PROGRAM.DAY_NAMES[pl.day]}s in the ${PROGRAM.PHASES[pl.phase].name} phase.</p>
       <div class="row"><button class="btn primary grow" data-act="rxSave" data-ex="${id}" data-date="${date}">Save</button><button class="btn" data-act="rxReset" data-ex="${id}" data-date="${date}">Reset default</button><button class="btn ghost" data-act="rxEdit">Cancel</button></div></div>`;
-  } else if (ex.dose) h += skillHead(ex);
+  } else if (ui.holdText || ex.hold) h += `<div class="card flat tight" style="margin-top:10px"><div class="muted small">How much</div><b>${esc(ui.holdText || ex.hold)}</b></div>`;
+  else if (ex.dose) h += skillHead(ex);
   else if (ex.rxText) h += `<div class="card flat tight" style="margin-top:10px"><div class="muted small">Prescription (unchanged from your program)</div><b>${ex.rxText}</b></div>`;
   h += `<div class="figwrap">${FIG.render(ex.frames, { alt: ex.name })}</div>`;
   const hasLog = !!(date && it);
@@ -3032,6 +3213,46 @@ function calNudge() {
   return `<div class="card rowcard nudge" data-act="calOpen" role="button" tabindex="0"><span class="ic">${IC.calendar}</span><span class="grow"><b>Get reminders on your phone</b><span class="small muted" style="display:block">Add your week to Calendar · one time set-up</span></span><button class="linkbtn small" data-act="calHide" aria-label="Hide this">Hide</button></div>`;
 }
 ACT.calHide = (el, e) => { if (e) e.stopPropagation(); calSt().hide = true; commit(); };
+
+/* ---------- stretching: moving stretches before, held stretches after, matched to the day ---------- */
+const stDay = d => (S.stretch && S.stretch[d]) || {};
+function stWeek(date) { const mon = mondayOf(date); let n = 0; for (let k = 0; k < 7; k++) if (stDay(addDays(mon, k)).post) n++; return n; }
+function stretchBlock(date, pl, k) {
+  const b = pl.stretch && pl.stretch[k]; if (!b) return '';
+  const done = !!stDay(date)[k], open = ui.stOpen === date + k, n = b.items.length;
+  const wk = k === 'post' ? stWeek(date) : 0;
+  const sub = `${n} ${k === 'pre' ? 'moving' : 'held'} stretches · ${b.mins} min${wk ? ` · ${wk} this week` : ''}`;
+  let h = `<div class="card stblock ${k}${done ? ' isdone' : ''}" id="st_${k}"><div class="sthead" data-act="stToggle" data-k="${k}" data-date="${date}" role="button" tabindex="0" aria-expanded="${open}"><span class="ic">${k === 'pre' ? IC.flame : IC.rest}</span><span class="grow"><b>${b.title}</b><span class="small muted" style="display:block">${sub}</span></span>${statusBtn(done ? 'done' : '', 'stTick', `data-k="${k}" data-date="${date}"`)}<span class="chev${open ? ' down' : ''}">${IC.chev}</span></div>`;
+  if (open) {
+    h += `<p class="small muted stnote">${b.note}</p><div class="stlist">` + b.items.map(([id, dose]) => { const ex = EX.byId[id]; return `<div class="li tap" data-act="stOpen" data-ex="${id}" data-dose="${esc(dose || ex.hold || '')}"><div class="thumb">${thumb(ex)}</div><div class="grow"><div class="t">${ex.name}</div><div class="s">${esc(dose || ex.hold || '')}</div></div><span class="chev">${IC.chev}</span></div>`; }).join('') + `</div>`;
+    h += `<p class="small muted stnote">${k === 'pre' ? 'Smooth and controlled. You should feel looser, not tired.' : 'Ease in until you feel a firm stretch, never pain. Breathe out slowly and let it relax.'} <button class="linkbtn" data-act="stWhy">Why this order?</button></p>`;
+  }
+  return h + '</div>';
+}
+ACT.stToggle = el => { const key = el.dataset.date + el.dataset.k; ui.stOpen = ui.stOpen === key ? null : key; rerender(); };
+ACT.stTick = (el, e) => {
+  if (e) e.stopPropagation();
+  const d = el.dataset.date, k = el.dataset.k; if (!S.stretch) S.stretch = {};
+  const r = S.stretch[d] || (S.stretch[d] = {});
+  if (r[k]) { delete r[k]; if (!Object.keys(r).length) delete S.stretch[d]; } else { r[k] = true; toast(k === 'pre' ? 'Loosened up' : 'Stretch done'); }
+  commit();
+};
+ACT.stOpen = el => { ui.editRx = false; ui.skipFor = null; ui.holdText = el.dataset.dose || null; openSheet(EX.byId[el.dataset.ex].name, () => exSheetHTML(el.dataset.ex, null)); };
+/* quoted word for word from the papers' abstracts on PubMed; the full papers were not read */
+const ST_WHY = [
+  { q: 'DS produced small-to-moderate performance improvements when completed within minutes of physical activity.', src: 'Behm, Blazevich, Kay, McHugh, 2016, Appl Physiol Nutr Metab (systematic review). DS = dynamic (moving) stretching.', doi: '10.1139/apnm-2015-0235' },
+  { q: 'A dose-response relationship illustrated greater performance deficits with ≥60 s (-4.6%) than with <60 s (-1.1%) SS per muscle group.', src: 'Same review. SS = static (held) stretching, tested right after the stretch.', doi: '10.1139/apnm-2015-0235' },
+  { q: 'The detrimental effects of static stretch are mainly limited to longer durations (≥ 60 s), which may not be typically used during preexercise routines in clinical, healthy, or athletic populations.', src: 'Kay, Blazevich, 2012, Med Sci Sports Exerc (systematic review).', doi: '10.1249/MSS.0b013e318225cb27' },
+  { q: 'Evaluated data indicates that performing stretching at least 5 days a week for at least 5 min per week using static stretching may be beneficial to promote ROM improvements.', src: 'Thomas, Bianco, Paoli, Palma, 2018, Int J Sports Med (review). ROM = range of motion.', doi: '10.1055/s-0044-101146' },
+  { q: 'SS and PNF stretching had no clear effect on all-cause or overuse injuries; no data are available for DS.', src: 'Behm et al., 2016, same review. So this is for flexibility and feeling looser, not a promise against injury.', doi: '10.1139/apnm-2015-0235' }
+];
+ACT.stWhy = (el, e) => {
+  if (e) e.stopPropagation();
+  openSheet('Why this order?', () => `<p style="margin-top:0"><b>Before training: move.</b> Moving stretches warm the muscles without the small drop in power that long holds can cause right before jumping or lifting.</p><p><b>After training: hold.</b> Held stretches are what build flexibility over weeks, and what matters most is doing them often. A few minutes after each session adds up.</p>
+    ${ST_WHY.map(r => `<div class="card tight" style="margin:8px 0"><div style="font-style:italic">“${esc(r.q)}”</div><div class="small muted" style="margin-top:6px">${esc(r.src)}</div><a class="small" href="https://doi.org/${r.doi}" target="_blank" rel="noopener">doi.org/${r.doi}</a></div>`).join('')}
+    <p class="small muted">Quoted word for word from the papers' abstracts on PubMed. The full papers were not read.</p>
+    <p class="small muted">General training information, not medical advice. Stretches here avoid loading the wrist and forearm; anything for the elbow stays with your physiotherapist's programme.</p>`);
+};
 
 /* ---- coach.js ---- */
 /* HoopLab — Adaptive Coach (on-device rules) + AI Coach (Claude, opt-in).
