@@ -135,7 +135,7 @@ button.chip:active{transform:scale(.94)}
 
 /* forms */
 label.f{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:14px 0 6px}
-input[type=text],input[type=number],input[type=date],input[type=search],input[type=password],select,textarea{width:100%;font:inherit;font-size:17px;color:var(--text);background:var(--surface);border:1.5px solid transparent;border-radius:13px;padding:10px 14px;min-height:46px;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .15s,box-shadow .15s,background .15s}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=search],input[type=password],select,textarea{width:100%;font:inherit;font-size:17px;color:var(--text);background:var(--surface);border:1.5px solid transparent;border-radius:13px;padding:10px 14px;min-height:46px;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .15s,box-shadow .15s,background .15s}
 .card input:not([type=range]):not([type=checkbox]),.card select,.card textarea,.sheet input:not([type=range]):not([type=checkbox]),.sheet select,.sheet textarea{background:var(--surface2)}
 .sheet .card input:not([type=range]):not([type=checkbox]),.sheet .card select{background:var(--surface3)}
 input[type=date]{display:block}
@@ -421,7 +421,7 @@ main.fade>*:not(.page-head):not(.seg){animation:fadeIn .25s ease both}
 .slideL{animation:slideL .3s var(--ease) both}
 .slideR{animation:slideR .3s var(--ease) both}
 .pop{animation:pop .32s var(--ease)}
-main.enter .ring .prog,.slideL .ring .prog,.slideR .ring .prog{animation:ringIn .9s var(--ease) .1s both}
+main.enter .ring .prog,main.enter .rings .prog,.slideL .ring .prog,.slideR .ring .prog{animation:ringIn .9s var(--ease) .1s both}
 main.enter .bar>i,main.enter .gauge>i{animation:barIn .8s var(--ease) .1s both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .ic{width:38px;height:38px;border-radius:12px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;flex:none}
@@ -444,6 +444,69 @@ main{overflow-x:clip}
 .lvls li.past .n{background:var(--green);color:#fff}
 .lvls li.next{opacity:.62}
 .lvls .pro{display:block;margin-top:3px;font-size:13px;color:var(--acc2)}
+
+/* v1.7 Today: week strip, three rings */
+.wkstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 14px}
+.wd{border:0;background:none;padding:4px 0 2px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:var(--faint);min-width:0}
+.wd .l{font-size:11.5px;font-weight:700;letter-spacing:.04em}
+.wd .c{width:36px;height:36px;border-radius:50%;background:var(--surface);display:grid;place-items:center;color:var(--muted);transition:transform .15s var(--ease)}
+.wd .c svg{width:17px;height:17px}
+.wd:active .c{transform:scale(.9)}
+.wd.rest .c{background:transparent;box-shadow:inset 0 0 0 1.5px var(--border);color:var(--faint)}
+.wd.done .c{background:var(--acc);color:#fff}
+.wd.done .c svg{width:18px;height:18px;stroke-width:3}
+.wd.now .l{color:var(--text)}
+.wd.now .c{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc);color:var(--text)}
+.wd.now.done .c{color:#fff}
+:root[data-theme="light"] .wd .c{box-shadow:0 1px 2px rgba(0,0,0,.05)}
+:root[data-theme="light"] .wd.now .c{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
+.today-hero{position:relative;overflow:hidden;padding:20px 18px 18px;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 30%,var(--surface)) 0%,var(--surface) 62%)}
+.today-hero::before,.today-hero::after{content:"";position:absolute;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--acc) 26%,transparent);pointer-events:none}
+.today-hero::before{width:230px;height:230px;right:-92px;top:-118px}
+.today-hero::after{width:120px;height:120px;right:-37px;top:-63px;border-color:color-mix(in srgb,var(--acc) 16%,transparent)}
+.today-hero>*{position:relative;z-index:1}
+.today-hero h2{font-size:26px;line-height:1.15;letter-spacing:-.025em;max-width:calc(100% - 34px)}
+.today-hero .btn{margin-top:14px}
+.th-mid{display:flex;align-items:center;gap:18px;margin:18px 0 4px}
+.rings{width:118px;height:118px;flex:none}
+.rings svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+.lgs{flex:1;min-width:0;display:flex;flex-direction:column;gap:11px}
+.lg{display:flex;align-items:center;gap:9px;min-width:0}
+.lg i{width:10px;height:10px;border-radius:50%;flex:none}
+.lg .n{flex:1;font-size:14.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg b{font-size:17px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lg b small{font-size:12.5px;font-weight:600;color:var(--muted)}
+.lg b.ok{color:var(--green)}
+.card-head .ic.blue{background:color-mix(in srgb,var(--acc2) 18%,transparent);color:var(--acc2)}
+.card-head .ic.green{background:var(--green-soft);color:var(--green)}
+.segbar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 6px}
+.segbar i{height:6px;border-radius:3px;background:var(--surface3);transition:background .25s}
+.segbar i.on{background:var(--acc2)}
+.bar.blue>i{background:var(--acc2)}
+.bignum{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bignum small{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0}
+.rowcard .ic{width:38px;height:38px;border-radius:12px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;flex:none}
+.rowcard .ic svg{width:21px;height:21px}
+.nudge{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent)}
+/* v1.7 game taps, shooting numbers, physio, calendar */
+button.chip.pick{min-height:40px;line-height:40px;padding:0 15px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--border)}
+.sheet button.chip.pick{background:var(--surface2)}
+button.chip.pick.on{background:var(--acc);color:#fff;box-shadow:none}
+button.chip.pick.on::before{content:"✓ ";font-weight:800}
+.pips{display:flex;gap:4px}
+.pips i{width:9px;height:9px;border-radius:50%;background:var(--surface3)}
+.pips i.on{background:var(--acc)}
+.shotrow{gap:8px;align-items:center}
+.shotrow input{flex:1;min-width:0;text-align:center;font-weight:700}
+.bigline{display:flex;align-items:center;gap:12px;margin:12px 0 2px}
+.bigline b{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--acc2)}
+.bigline span{font-size:13.5px;color:var(--muted);line-height:1.3}
+.pnote{margin-top:12px;padding-top:12px;border-top:.5px solid var(--border)}
+.calrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:.5px solid var(--border)}
+.calrow input[type=time]{width:118px;flex:none;min-height:42px}
+.calrow input[type=time]{width:146px;padding:8px 6px;font-size:16px;text-align:center}
+.sheet .card textarea{background:var(--surface3)}
+.nowrap{white-space:nowrap;flex:none}
 
 </style>
 </head>
@@ -1226,7 +1289,7 @@ const EX = (() => {
       frames: [{ label: 'Through the legs', pose: m(HND, { legN: [32, -6], legF: [-32, 6], armF: [-22, 6], armN: [30, 0] }), props: [{ t: 'ball', x: 60, y: 116, front: true }], arrows: [{ a: [42, 106], b: [78, 106] }] }, { label: 'Cross back and go', pose: m(HND, { torso: 188, armF: [-38, -6], armN: [50, 30] }), props: [bl('handF', [-1, 14])], arrows: [{ a: 'handN', ao: [-6, 28], b: 'handF', bo: [9, 22], c: -7 }] }]
     },
     {
-      id: 'sk_floater_form', name: 'Floater: form shots', cat: 'skill', log: 'reps', rest: 0, dose: '10 makes on each side of the lane',
+      id: 'sk_floater_form', shots: { made: 20, hint: 'Count how many shots it takes to get your 20 makes.' }, name: 'Floater: form shots', cat: 'skill', log: 'reps', rest: 0, dose: '10 makes on each side of the lane',
       purpose: 'The shot for when the rim is packed. You release it early and high, before the shot blocker can reach it.',
       steps: ['Stand 6–8 feet from the rim, just inside the dotted line.', 'Take a short one-two step and jump off two feet (easier to control) or one foot.', 'Lift the ball with one hand, elbow under it, and push it up, not out. Think high and soft, with very little wrist snap.', 'The ball should peak well above the rim and drop straight in.', 'Land where you took off. Do not drift into the big man.'],
       mistakes: ['Shooting it flat, like a normal jump shot.', 'Drifting forward into the defender.', 'Rushing: the floater is a touch shot.'],
@@ -1235,7 +1298,7 @@ const EX = (() => {
       frames: [{ label: 'Short step, go up', pose: { torso: 174, legN: [32, -10, 90], legF: [20, -14, 90], armN: [95, 160], armF: [80, 140], x: 40 }, props: [bl('handN', [0, -7]), HOOP] }, { label: 'High, soft', pose: FLOAT, props: [bl('handN', [4, -7]), HOOP], arrows: [{ a: 'handN', ao: [11, -9], b: [92, 27], c: -9, dash: true }] }]
     },
     {
-      id: 'sk_drive_floater', name: 'Drive into floater', cat: 'skill', log: 'reps', rest: 0, dose: '10 makes, alternating sides',
+      id: 'sk_drive_floater', shots: { made: 10, hint: 'Count how many shots it takes to get your 10 makes.' }, name: 'Drive into floater', cat: 'skill', log: 'reps', rest: 0, dose: '10 makes, alternating sides',
       purpose: 'Puts the floater into your real game: you drive hard, see the paint is full, and stop short to float it instead of passing out.',
       steps: ['Start on the wing behind the three-point line.', 'Take two hard dribbles toward the rim, the way you normally drive.', 'Around the dotted line, stop short with a quick one-two or a jump stop.', 'Go straight up and float it high over an imaginary shot blocker.', 'Alternate: right wing, then left wing.'],
       mistakes: ['Driving all the way to the rim out of habit.', 'Floating while still moving forward at full speed.', 'Deciding too late.'],
@@ -1244,7 +1307,7 @@ const EX = (() => {
       frames: [{ label: 'Two hard dribbles', pose: DRIVE, props: [bl('handN', [4, 14])], arrows: [{ a: [12, 22], b: [70, 22] }] }, { label: 'Stop short', pose: m(DIP, { torso: 150, armN: [45, 105], armF: [38, 98] }), props: [bl('handN', [3, -3])] }, { label: 'Float it', pose: FLOAT, props: [bl('handN', [4, -7]), HOOP], arrows: [{ a: 'handN', ao: [11, -9], b: [92, 27], c: -9, dash: true }] }]
     },
     {
-      id: 'sk_pullup', name: 'One-dribble pull-up', cat: 'skill', log: 'reps', rest: 0, dose: '10 makes going right, 10 going left',
+      id: 'sk_pullup', shots: { made: 20, hint: 'Count how many shots it takes to get your 20 makes.' }, name: 'One-dribble pull-up', cat: 'skill', log: 'reps', rest: 0, dose: '10 makes going right, 10 going left',
       purpose: 'The simplest shot off the dribble, and the closest to the catch-and-shoot you already trust. One dribble, stop, and shoot your normal shot.',
       steps: ['Start at the three-point line in a ready position, as if you just caught the ball.', 'Take one hard dribble toward the elbow.', 'Plant your inside foot, then your outside foot (a one-two), and get square and balanced.', 'Rise and shoot your normal jump shot from 12–15 feet.', 'Ten makes going right, ten going left.'],
       mistakes: ['Drifting sideways on the shot.', 'A soft dribble that leaves the ball low and late.', 'Changing your shooting form because you moved first.'],
@@ -1253,7 +1316,7 @@ const EX = (() => {
       frames: [{ label: 'One hard dribble', pose: DRIVE, props: [bl('handN', [4, 14])], arrows: [{ a: [12, 22], b: [70, 22] }] }, { label: 'Rise, shoot', pose: m(SHOOT, { lift: 4, legN: [6, 0, 40], legF: [2, -3, 40], x: 50 }), props: [bl('handN', [1, -8]), HOOP] }]
     },
     {
-      id: 'sk_catch_shoot', name: 'Catch-and-shoot: 5 spots', cat: 'skill', log: 'reps', rest: 0, dose: '5 makes at each of 5 spots',
+      id: 'sk_catch_shoot', shots: { made: 25, hint: 'Count how many shots it takes to get your 25 makes.' }, name: 'Catch-and-shoot: 5 spots', cat: 'skill', log: 'reps', rest: 0, dose: '5 makes at each of 5 spots',
       purpose: 'This is your best weapon, so keep it sharp. The other drills add options. This one keeps your base.',
       steps: ['Five spots: both corners, both wings and the top of the key.', 'Spin the ball out to yourself, or have a friend pass, and catch it with your feet and hands ready.', 'Step into the shot in one motion: no extra dip or dribble.', 'Five makes, then move to the next spot.'],
       mistakes: ['Catching flat-footed and then getting ready.', 'Rushing the release.', 'Fading backward.'],
@@ -1262,7 +1325,7 @@ const EX = (() => {
       frames: [{ label: 'Feet and hands ready', pose: m(ATH, { armN: [75, 125], armF: [65, 115], x: 30 }), props: [{ t: 'ball', x: 108, y: 48, front: true }], arrows: [{ a: [100, 50], b: 'handN', bo: [9, -1], dash: true }] }, { label: 'One motion', pose: m(SHOOT, { x: 44 }), props: [bl('handN', [1, -8]), HOOP] }]
     },
     {
-      id: 'sk_free_throws', name: 'Free throws when tired', cat: 'skill', log: 'reps', rest: 0, dose: '10 shots to finish, count your makes',
+      id: 'sk_free_throws', shots: { taken: 10, hint: 'Shoot 10 and enter how many went in.' }, name: 'Free throws when tired', cat: 'skill', log: 'reps', rest: 0, dose: '10 shots to finish, count your makes',
       purpose: 'You get fouled a lot driving to the rim. Free throws while you are breathing hard are free points in a real game.',
       steps: ['Do these last, while you are still breathing hard.', 'Use the same routine every time: the same number of dribbles, a breath, then shoot.', 'Two shots at a time, then step off the line and back on, like a real trip to the line.', 'Count how many you make out of 10.'],
       mistakes: ['Rushing because you are tired.', 'Changing your routine from shot to shot.'],
@@ -1405,7 +1468,7 @@ const PROGRAM = (() => {
 /* ---- core.js ---- */
 /* HoopLab — core: utilities, storage, photos DB, charts, icons, timer, sheets */
 'use strict';
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.7.0';
 const LS_KEY = 'hooplab.v1';
 
 /* ---------- dates & utils ---------- */
@@ -1439,7 +1502,7 @@ function defaultState() {
     program: { week: 1, startDate: mondayOf(t), deload: false, history: [] },
     readiness: {}, workouts: {}, customRx: {}, games: [], elbow: {}, rehab: {}, heat: {}, extraApproval: {},
     jumps: [], milestones: {}, plyo: { unlocked: { 1: true }, criteria: {}, log: {} },
-    protein: {}, weights: [], notes: [], skills: { log: [], lvl: {}, rate: {} },
+    protein: {}, weights: [], notes: [], skills: { log: [], lvl: {}, rate: {}, shots: {} }, physio: { notes: [], days: 28 }, cal: {},
     coach: { auto: true, loads: {}, history: [], pending: [], byKey: {}, ai: {} }
   };
 }
@@ -1881,7 +1944,7 @@ ACT.tab = el => {
   ui.tab = t; closeSheet(); ui.restoreY = ui.scrollY[t] || 0; render();
 };
 ACT.close = () => closeSheet();
-ACT.goto = el => { ui.tab = el.dataset.tab; if (el.dataset.sub) ui.progTab = el.dataset.sub; if (el.dataset.date) ui.trainDate = el.dataset.date; closeSheet(); render(); };
+ACT.goto = el => { ui.tab = el.dataset.tab; if (el.dataset.sub) ui.progTab = el.dataset.sub; if (el.dataset.date) { ui.trainDate = el.dataset.date; ui.trainView = 'week'; } closeSheet(); render(); };
 ACT.timer = el => { TIMER.start(Number(el.dataset.sec) || 60, el.dataset.label || 'Rest'); };
 ACT.tToggle = () => (TIMER.running ? TIMER.pause() : TIMER.left() > 0 ? TIMER.resume() : TIMER.reset());
 ACT.tReset = () => TIMER.reset();
@@ -1899,40 +1962,63 @@ const notice = (kind, html, icon) => `<div class="notice ${kind}">${icon || (kin
 const secTitle = (t, right = '') => `<div class="section-title"><h3>${t}</h3>${right}</div>`;
 
 /* ================= TODAY ================= */
+function weekStrip(t) {
+  const mon = mondayOf(t);
+  return `<div class="wkstrip" aria-label="This week">${Array.from({ length: 7 }, (_, k) => {
+    const d = addDays(mon, k), pl = planFor(d), rest = pl.type === 'rest', done = !rest && sessionDone(d);
+    return `<button class="wd${d === t ? ' now' : ''}${done ? ' done' : ''}${rest ? ' rest' : ''}" data-act="goto" data-tab="train" data-date="${d}" aria-label="${PROGRAM.DAY_NAMES[PROGRAM.DAYS[k]]}: ${esc(pl.short)}${done ? ', done' : ''}"><span class="l">${'MTWTFSS'[k]}</span><span class="c">${done ? IC.check : IC[pl.icon] || ''}</span></button>`;
+  }).join('')}</div>`;
+}
+/* three rings, outside to inside: workout, elbow rehab, protein */
+function rings3(items) {
+  const R = [52, 39.5, 27];
+  return `<div class="rings" aria-hidden="true"><svg viewBox="0 0 120 120">${items.map((it, i) => {
+    const r = R[i], c = 2 * Math.PI * r, p = clamp(it.pct, 0, 1);
+    return `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${it.color}" stroke-opacity=".2" stroke-width="10"/><circle class="prog" cx="60" cy="60" r="${r}" fill="none" stroke="${it.color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - p)).toFixed(1)}" style="--c:${c.toFixed(1)}${p <= 0 ? ';opacity:0' : ''}"/>`;
+  }).join('')}</svg></div>`;
+}
 function vToday() {
   const t = today(), pl = planFor(t);
   let h = `<div class="page-head"><div class="eyebrow">${fmtD(t, { weekday: 'long', month: 'long', day: 'numeric' })}</div><h1>Today</h1></div>`;
   h += installBanner();
+  h += weekStrip(t);
   h += readinessRow(t);
-  // hero: today's session
+  // hero: today's session, with the day's three numbers as rings
   const prog = dayProgress(t), lvl = effLevel(t), done = sessionDone(t);
-  const eyebrow = pl.type === 'rest' ? 'Rest day' : pl.type === 'game' ? 'Game day' : `Week ${S.program.week} · ${PROGRAM.PHASES[pl.phase].name}`;
-  h += `<div class="card hero"><div class="row between" style="align-items:flex-start"><div class="grow"><div class="eyebrow acc">${eyebrow}</div><h2>${pl.title}</h2><div class="muted small" style="margin-top:5px">${pl.type === 'rest' ? 'Recovery before tomorrow\'s game. Gentle mobility or a walk is optional.' : pl.purpose[0]}</div></div>${pl.type !== 'rest' ? ring(prog.pct, done ? IC.check : `${prog.done}/${prog.total}`) : ''}</div>`;
-  if (pl.type !== 'rest' && (lvl === 'yellow' || lvl === 'red')) h += `<p class="small" style="color:var(--${lvl});margin:10px 0 0"><b>${PROGRAM.READY_TEXT[lvl].t}.</b> Adjusted guidance is shown on each exercise.</p>`;
-  const cta = pl.type === 'game' ? 'Open game-day plan' : pl.type === 'rest' ? 'View optional recovery' : done ? 'View workout' : prog.done ? 'Continue workout' : 'Start workout';
-  h += `<button class="btn ${done || pl.type === 'rest' ? '' : 'primary'} block" data-act="goto" data-tab="train" data-date="${t}">${cta}</button>`;
+  const rc = rehabCount(t), heat = !!S.heat[t], pt = proteinTotal(t), goal = S.profile.proteinGoal;
+  const rest = pl.type === 'rest';
+  const eyebrow = rest ? 'Rest day' : pl.type === 'game' ? 'Game day' : `Week ${S.program.week} · ${PROGRAM.PHASES[pl.phase].name}`;
+  const wVal = rest ? 'Rest' : done ? 'Done' : `${prog.done}/${prog.total}`;
+  const leg = (color, name, val, ok) => `<div class="lg"><i style="background:${color}"></i><span class="n">${name}</span><b class="${ok ? 'ok' : ''}">${val}</b></div>`;
+  h += `<div class="card hero today-hero"><div class="eyebrow acc">${eyebrow}</div><h2>${pl.title}</h2><div class="muted small" style="margin-top:5px">${rest ? 'Recovery before tomorrow\'s game. Gentle mobility or a walk is optional.' : pl.purpose[0]}</div>
+    <div class="th-mid">${rings3([{ pct: rest || done ? 1 : prog.pct, color: 'var(--acc)' }, { pct: rc / 4, color: 'var(--acc2)' }, { pct: pt / goal, color: 'var(--green)' }])}
+      <div class="lgs">${leg('var(--acc)', 'Workout', wVal, rest || done)}${leg('var(--acc2)', 'Elbow rehab', `${rc}/4`, rc >= 4)}${leg('var(--green)', 'Protein', `${pt}<small>/${goal} g</small>`, pt >= goal)}</div></div>`;
+  if (!rest && (lvl === 'yellow' || lvl === 'red')) h += `<p class="small" style="color:var(--${lvl});margin:0 0 2px"><b>${PROGRAM.READY_TEXT[lvl].t}.</b> Adjusted guidance is shown on each exercise.</p>`;
+  const cta = pl.type === 'game' ? 'Open game-day plan' : rest ? 'View optional recovery' : done ? 'View workout' : prog.done ? 'Continue workout' : 'Start workout';
+  h += `<button class="btn ${done || rest ? '' : 'primary'} block" data-act="goto" data-tab="train" data-date="${t}">${cta}</button>`;
   if (pl.type === 'game' && !S.games.some(g => g.date === t)) h += `<button class="btn block" style="margin-top:8px" data-act="gameForm" data-date="${t}">${IC.ball} Log today's game</button>`;
   h += `</div>`;
   // elbow: tick the 4 prescribed exercises + heat right here
-  const rc = rehabCount(t), heat = !!S.heat[t];
   const SHORT = { rx_flex_iso: 'Wrist flexion hold', rx_flex_stretch: 'Wrist flexor stretch', rx_jems: 'Triceps press (JEMS)', rx_grip: 'Ball / grip squeeze' };
   const DOSE = { rx_flex_iso: '3×8 · 3 s', rx_flex_stretch: '2×4 · 10 s', rx_jems: '3×8 · 5 s', rx_grip: '3×6 · 3 s' };
-  h += `<div class="card"><div class="card-head"><div class="ic">${IC.elbow}</div><div class="grow"><h3>Elbow rehab</h3><div class="muted small">${rc} of 4 done today</div></div><button class="btn sm" data-act="goto" data-tab="elbow">How-to</button></div>
+  h += `<div class="card"><div class="card-head"><div class="ic blue">${IC.elbow}</div><div class="grow"><h3>Elbow rehab</h3><div class="muted small">${rc} of 4 done today</div></div><button class="btn sm" data-act="goto" data-tab="elbow">How-to</button></div>
+    <div class="segbar">${PRESCRIBED.map(id => `<i class="${S.rehab[t] && S.rehab[t][id] ? 'on' : ''}"></i>`).join('')}</div>
     ${PRESCRIBED.map(id => `<label class="check"><input type="checkbox" data-chg="rehabTick" data-ex="${id}" data-date="${t}" ${S.rehab[t] && S.rehab[t][id] ? 'checked' : ''}><span class="grow">${SHORT[id]}</span><span class="small muted">${DOSE[id]}</span></label>`).join('')}
     <label class="check"><input type="checkbox" data-chg="heat" data-date="${t}" ${heat ? 'checked' : ''}><span class="grow">Heat</span><span class="small muted">15 min</span></label>
     <div class="small faint" style="margin-top:8px">Keep discomfort below 4/10.</div></div>`;
   // protein, with one-tap repeats of recent foods
-  const pt = proteinTotal(t), goal = S.profile.proteinGoal, rf = recentFoods().slice(0, 3);
-  h += `<div class="card"><div class="card-head" style="margin-bottom:12px"><div class="ic">${IC.food}</div><div class="grow"><h3>Protein</h3><div class="muted small">${pt} of ${goal} g · ${pt >= goal ? 'target reached' : `${goal - pt} g to go`}</div></div><button class="btn sm primary" data-act="proteinForm" data-date="${t}">${IC.plus} Add</button></div>${bar(pt / goal, pt >= goal ? 'green' : '')}
-    ${rf.length ? `<div class="hscroll" style="margin-top:12px">${rf.map(e => `<button class="chip" data-act="pQuick" data-n="${esc(e.name)}" data-g="${e.g}" data-m="${esc(e.meal || 'Snack')}" data-date="${t}">+ ${esc(e.name)} · ${e.g} g</button>`).join('')}</div>` : ''}</div>`;
+  const rf = recentFoods().slice(0, 3);
+  h += `<div class="card"><div class="card-head" style="margin-bottom:12px"><div class="ic green">${IC.food}</div><div class="grow"><h3>Protein</h3><div class="muted small">${pt >= goal ? 'Target reached' : `${goal - pt} g to go`}</div></div><div class="bignum">${pt}<small>/${goal} g</small></div></div>${bar(pt / goal, 'green')}
+    <div class="hscroll" style="margin-top:12px"><button class="chip acc" data-act="proteinForm" data-date="${t}">+ Add food</button>${rf.map(e => `<button class="chip" data-act="pQuick" data-n="${esc(e.name)}" data-g="${e.g}" data-m="${esc(e.meal || 'Snack')}" data-date="${t}">+ ${esc(e.name)} · ${e.g} g</button>`).join('')}</div></div>`;
   h += weeklyCard(t);
+  h += calNudge();
   const adv = elbowAdvice();
   if (adv) h += notice(adv.lvl === 'danger' ? 'danger' : 'warn', adv.short);
   // everything else lives behind "More"
   h += `<button class="btn block ghost" style="margin-top:4px" data-act="todayMore">${ui.todayMore ? 'Show less' : 'More: coach, reminders, snapshot'}</button>`;
   if (ui.todayMore) {
     h += coachCard();
-    h += secTitle('Reminders') + `<div class="card tight">${reminders(t).map(r => `<div class="row" style="padding:6px 0;align-items:flex-start"><span class="dot ${r[0]}" style="margin-top:7px"></span><div class="small">${r[1]}</div></div>`).join('')}</div>`;
+    h += secTitle('Reminders', `<button class="linkbtn" data-act="calOpen">Phone calendar</button>`) + `<div class="card tight">${reminders(t).map(r => `<div class="row" style="padding:6px 0;align-items:flex-start"><span class="dot ${r[0]}" style="margin-top:7px"></span><div class="small">${r[1]}</div></div>`).join('')}</div>`;
     const lw = latestWeight(), ws = weekStats(mondayOf(t)), lj = latestJump(), lg = sortedGames().slice(-1)[0];
     h += secTitle('Snapshot', `<button class="linkbtn" data-act="goto" data-tab="progress" data-sub="overview">All progress</button>`);
     h += `<div class="grid2">
@@ -1989,7 +2075,7 @@ CHG.rehabTick = el => { const d = el.dataset.date; S.rehab[d] = S.rehab[d] || {}
 /* ---------- readiness ---------- */
 function readinessRow(t) {
   const r = S.readiness[t];
-  if (!r) return `<button class="card rowcard" data-act="rdOpen"><span class="ic">${IC.heart}</span><span class="grow"><b>Morning check-in</b><span class="small muted" style="display:block">30 seconds · tunes today's session</span></span><span class="chip acc">Start</span></button>`;
+  if (!r) return `<button class="card rowcard" data-act="rdOpen"><span class="ic">${IC.heart}</span><span class="grow"><b>Morning check-in</b><span class="small muted" style="display:block">Takes 30 seconds</span></span><span class="chip acc">Start</span></button>`;
   const lvl = r.override ? r.override.level : r.result;
   return `<button class="card rowcard" data-act="rdOpen"><span class="dot lg ${lvl}" style="margin:0 13px 0 9px"></span><span class="grow"><b>${PROGRAM.READY_TEXT[lvl].t}</b><span class="small muted" style="display:block">${lvl[0].toUpperCase() + lvl.slice(1)}${r.override ? ' (override)' : ''} · ${r.sleep} h sleep · energy ${r.energy}/5</span></span><span class="chev">${IC.chev}</span></button>`;
 }
@@ -2154,7 +2240,7 @@ function exSheetHTML(id, date) {
   h += `<div class="figwrap">${FIG.render(ex.frames, { alt: ex.name })}</div>`;
   const hasLog = !!(date && it);
   if (hasLog) h += logSection(ex, date, rx, pl) + `<div class="divider"></div>`;
-  if (ex.cat === 'skill') h += skillRateHTML(ex) + `<div class="divider"></div>`;
+  if (ex.cat === 'skill') h += skillRateHTML(ex) + shotsHTML(ex) + `<div class="divider"></div>`;
   if (ex.prescribed) {
     h += `<p class="small muted">${ex.purpose}</p><h4 style="margin-top:12px">Original instructions</h4><ul class="bul">${ex.original.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`;
     h += notice('info', '<b>Original program safety:</b> keep discomfort below 4/10 during exercises. Adjust effort or repetitions if necessary. Apply heat at least once daily for 15 minutes.');
@@ -2350,6 +2436,7 @@ ACT.gameForm = el => {
     <label class="f">Did your legs feel heavy?</label>${toggleGroup('heavy', [['no', 'No'], ['some', 'A bit'], ['yes', 'Yes, very']], v.heavy)}
     <label class="f">Conditioning — first half (1 = gassed, 5 = great)</label>${toggleGroup('first', [1, 2, 3, 4, 5], v.first)}
     <label class="f">Conditioning — second half</label>${toggleGroup('second', [1, 2, 3, 4, 5], v.second)}
+    <label class="f">Tap anything you used <span class="muted" style="font-weight:400">· optional</span></label><div class="row wrap" id="gUsed">${GAME_USED.map(([k, l]) => `<button type="button" class="chip pick ${v.used && v.used[k] ? 'on' : ''}" data-act="pickToggle" data-k="${k}">${l}</button>`).join('')}</div>
     <label class="check" style="margin-top:8px"><input type="checkbox" name="painAny" ${v.painAny ? 'checked' : ''}> Any pain or injury?</label>
     <input type="text" name="pain" value="${esc(v.pain)}" placeholder="Where / what happened (optional)">
     <details class="more"><summary>Optional stats</summary><div class="grid2"><div><label class="f">Rebounds</label><input type="number" inputmode="numeric" name="rebounds" value="${v.rebounds ?? ''}"></div><div><label class="f">Assists</label><input type="number" inputmode="numeric" name="assists" value="${v.assists ?? ''}"></div></div></details>
@@ -2358,7 +2445,7 @@ ACT.gameForm = el => {
 };
 ACT.gameSave = el => {
   const f = $('#gForm');
-  const g = { id: el.dataset.id || uid(), date: fval(f, 'date') || today(), duration: num(fval(f, 'duration')), points: num(fval(f, 'points')), energy: num(fval(f, 'energy')), rpe: num(fval(f, 'rpe')), heavy: fval(f, 'heavy') || null, first: num(fval(f, 'first')), second: num(fval(f, 'second')), painAny: fval(f, 'painAny'), pain: fval(f, 'pain'), notes: fval(f, 'notes'), rebounds: num(fval(f, 'rebounds')), assists: num(fval(f, 'assists')) };
+  const g = { id: el.dataset.id || uid(), date: fval(f, 'date') || today(), duration: num(fval(f, 'duration')), points: num(fval(f, 'points')), energy: num(fval(f, 'energy')), rpe: num(fval(f, 'rpe')), heavy: fval(f, 'heavy') || null, first: num(fval(f, 'first')), second: num(fval(f, 'second')), painAny: fval(f, 'painAny'), pain: fval(f, 'pain'), notes: fval(f, 'notes'), rebounds: num(fval(f, 'rebounds')), assists: num(fval(f, 'assists')), used: Object.fromEntries($$('#gUsed .pick', f).map(b => [b.dataset.k, b.classList.contains('on')])) };
   if (!g.energy || !g.rpe) return toast('Choose energy and RPE');
   const i = S.games.findIndex(x => x.id === g.id); if (i >= 0) S.games[i] = g; else S.games.push(g);
   exRec(g.date, 'game', true).status = 'done'; W(g.date, true).completed = true;
@@ -2400,6 +2487,7 @@ function vElbow() {
     <ul class="bul" style="font-weight:600"><li>Keep discomfort below <span class="acc">4/10</span> during exercises.</li><li>Adjust effort or repetitions if necessary.</li><li>Apply heat at least once daily for <span class="acc">15 minutes</span>.</li></ul></div>`;
   const adv = elbowAdvice();
   if (adv) h += notice(adv.lvl === 'danger' ? 'danger' : 'warn', adv.long);
+  h += `<button class="card rowcard" data-act="physio"><span class="ic">${IC.note}</span><span class="grow"><b>Physio visit summary</b><span class="small muted" style="display:block">One page to show at your appointment</span></span><span class="chev">${IC.chev}</span></button>`;
   // heat
   h += `<div class="card tight"><div class="row"><div class="grow"><label class="check"><input type="checkbox" data-chg="heat" data-date="${t}" ${S.heat[t] ? 'checked' : ''}> <span><b>Heat today</b> <span class="muted small">· 15 min</span></span></label></div><button class="btn sm" data-act="timer" data-sec="900" data-label="Heat 15 min">${IC.flame} Start 15:00</button></div></div>`;
   // prescribed
@@ -2652,7 +2740,7 @@ const PRO_SOURCES = [
 
 function skillSt() {
   if (!S.skills) S.skills = {};
-  const k = S.skills; k.log = k.log || []; k.lvl = k.lvl || {}; k.rate = k.rate || {};
+  const k = S.skills; k.log = k.log || []; k.lvl = k.lvl || {}; k.rate = k.rate || {}; k.shots = k.shots || {};
   return k;
 }
 const skillLog = () => skillSt().log;
@@ -2673,11 +2761,12 @@ function vSkills() {
     h += secTitle(b.name, `<span class="small muted">${b.min} min</span>`) + `<p class="small muted" style="margin:-4px 2px 10px">${b.why}</p>`;
     h += `<div class="list">${b.drills.map(id => {
       const ex = EX.byId[id], lv = skillLvl(id), rt = skillRatedToday(id);
-      return `<div class="li tap ${rt ? 'isdone' : ''}" data-act="exOpen" data-ex="${id}"><div class="thumb">${thumb(ex)}</div><div class="grow"><div class="t">${ex.name}</div><div class="s"><span class="acc" style="font-weight:650">Level ${lv + 1} of ${skillMax(id) + 1}</span> · ${ex.dose}</div></div><span class="chev">${IC.chev}</span></div>`;
+      return `<div class="li tap ${rt ? 'isdone' : ''}" data-act="exOpen" data-ex="${id}"><div class="thumb">${thumb(ex)}</div><div class="grow"><div class="t">${ex.name}</div><div class="s"><span class="acc" style="font-weight:650">Level ${lv + 1} of ${skillMax(id) + 1}</span> · ${ex.dose}${ex.shots && shotLast(id) ? ` · <b>last ${shotLast(id).m}/${shotLast(id).n}</b>` : ''}</div></div><span class="chev">${IC.chev}</span></div>`;
     }).join('')}</div>`;
   });
+  h += secTitle('Is it showing up?') + usedCard();
   h += secTitle('Good to know');
-  h += `<div class="card"><ul class="bul small" style="margin-top:0"><li><b>Getting harder over time:</b> open a drill and rate it after you do it. Two <b>Clean</b> sessions in a row move that drill up a level. Two Sloppy sessions step it back.</li><li><b>Short on time?</b> Do the first drill in each block (about 12 minutes).</li><li><b>Monday</b> is the day before your game: dribbling and set shooting only, no drives, layups or floaters.</li><li><b>Thursday and Saturday:</b> do your vertical workout first, while your legs are fresh.</li><li><b>Right elbow:</b> keep discomfort below 4/10. If dribbling or shooting brings symptoms on, cut the right-hand reps and keep the left-hand work. Ask your physiotherapist how much shooting is right for you.</li></ul>
+  h += `<div class="card"><ul class="bul small" style="margin-top:0"><li><b>Getting harder over time:</b> open a drill and rate it after you do it. Two <b>Clean</b> sessions in a row move that drill up a level. Two Sloppy sessions step it back.</li><li><b>Shooting numbers:</b> the shooting drills have a spot for made and taken. It is optional, and it draws your trend.</li><li><b>Short on time?</b> Do the first drill in each block (about 12 minutes).</li><li><b>Monday</b> is the day before your game: dribbling and set shooting only, no drives, layups or floaters.</li><li><b>Thursday and Saturday:</b> do your vertical workout first, while your legs are fresh.</li><li><b>Right elbow:</b> keep discomfort below 4/10. If dribbling or shooting brings symptoms on, cut the right-hand reps and keep the left-hand work. Ask your physiotherapist how much shooting is right for you.</li></ul>
     <button class="btn block" data-act="skillSources">Drills the pros use (with sources)</button></div>`;
   return h;
 }
@@ -2726,6 +2815,190 @@ ACT.skillMove = el => {
 ACT.skillSources = () => openSheet('Drills the pros use', () => `<p class="small muted" style="margin-top:0">These quotes are copied word-for-word from articles I opened and read. The matching drills are marked in blue inside each drill. Every other drill here is a standard coaching drill and is not tied to a named player.</p>` +
   PRO_SOURCES.map(sec => `<h4 style="margin-top:14px">${sec.h}</h4>` + sec.items.map(r => `<div class="card tight" style="margin:8px 0"><div style="font-style:italic">“${esc(r.q)}”</div><div class="small muted" style="margin-top:6px">${esc(r.who)}</div></div>`).join('') + `<div class="small muted">${esc(sec.src)}</div><a class="small" href="${sec.url}" target="_blank" rel="noopener">Open the article</a>`).join('') +
   `<p class="small faint" style="margin-top:14px">These players train full-time with professional staff. The amounts in HoopLab are scaled down for you, and your elbow and recovery rules still come first.</p>`);
+
+/* ---- extras.js ---- */
+/* HoopLab — small add-ons: game transfer taps, shooting numbers, physio summary, phone calendar file.
+   Everything here is worked out on the device. Nothing is sent anywhere. */
+'use strict';
+
+/* ---------- game log: "tap anything you used" ---------- */
+const GAME_USED = [['left', 'Left hand'], ['mid', 'Floater or pull-up'], ['move', 'Beat my man with a move']];
+ACT.pickToggle = el => { el.classList.toggle('on'); };
+const gameUsedText = g => (g.used ? GAME_USED.filter(([k]) => g.used[k]).map(([, l]) => l.toLowerCase()) : []);
+/* last few games where the taps were available (older logs have no "used" record) */
+function usedCard() {
+  const gs = sortedGames().filter(g => g.used).slice(-5);
+  if (!gs.length) return `<div class="card tight"><b>In your games</b><div class="small muted" style="margin-top:3px">When you log a game, tap what you used (left hand, a floater or pull-up, a move). The count shows up here, so you can see the drills reaching your games.</div></div>`;
+  return `<div class="card tight" id="usedCard"><div class="row between"><b>In your games</b><span class="small muted">last ${gs.length} logged</span></div>
+    ${GAME_USED.map(([k, l]) => { const n = gs.filter(g => g.used[k]).length; return `<div class="row" style="margin-top:9px"><span class="grow small">${l}</span><span class="pips">${gs.map(g => `<i class="${g.used[k] ? 'on' : ''}"></i>`).join('')}</span><b class="small" style="width:34px;text-align:right">${n}/${gs.length}</b></div>`; }).join('')}</div>`;
+}
+
+/* ---------- shooting numbers, inside the shooting drills ---------- */
+const shotList = id => { const k = skillSt(); k.shots = k.shots || {}; return k.shots[id] || []; };
+const shotPct = s => (s.n ? Math.round(s.m / s.n * 100) : 0);
+const shotLast = id => { const a = shotList(id); return a.length ? a[a.length - 1] : null; };
+function shotsHTML(ex) {
+  if (!ex.shots) return '';
+  const a = shotList(ex.id), t = today(), td = a.find(s => s.d === t), last = a.length ? a[a.length - 1] : null;
+  const best = a.reduce((b, s) => (!b || shotPct(s) > shotPct(b) ? s : b), null);
+  const l5 = a.slice(-5), avg5 = l5.length ? Math.round(l5.reduce((x, s) => x + s.m, 0) / l5.reduce((x, s) => x + s.n, 0) * 100) : null;
+  let h = `<label class="f">Shooting numbers <span class="muted" style="font-weight:400">· optional</span></label>
+    <div class="row shotrow"><input type="number" inputmode="numeric" min="0" id="shMade" placeholder="Made" aria-label="Shots made" value="${td ? td.m : ex.shots.made || ''}"><span class="muted">of</span><input type="number" inputmode="numeric" min="1" id="shTaken" placeholder="Shots" aria-label="Shots taken" value="${td ? td.n : ex.shots.taken || ''}"><button class="btn sm primary" data-act="shotSave" data-ex="${ex.id}">${td ? 'Update' : 'Save'}</button></div>`;
+  if (!a.length) return h + `<p class="small muted" style="margin:8px 0 0">${ex.shots.hint}</p>`;
+  h += `<div class="grid3" style="margin-top:10px" id="shotStats"><div class="stat"><div class="k">${last.d === t ? 'Today' : 'Last'}</div><div class="v">${last.m}<small>/${last.n}</small></div><div class="d">${shotPct(last)}%</div></div><div class="stat"><div class="k">Last ${l5.length}</div><div class="v">${avg5}<small>%</small></div><div class="d">average</div></div><div class="stat"><div class="k">Best</div><div class="v">${shotPct(best)}<small>%</small></div><div class="d">${fmtD(best.d)}</div></div></div>`;
+  if (a.length > 1) h += `<div style="margin-top:8px">${lineChart({ series: [{ name: 'Made %', color: 'var(--acc)', pts: a.map(s => ({ x: s.d, y: shotPct(s) })) }], yMin: 0, yMax: 100, h: 140, fmt: v => Math.round(v) + '%', alt: 'Shooting percentage over time' })}</div>`;
+  if (td) h += `<button class="linkbtn small" style="margin-top:6px" data-act="shotDel" data-ex="${ex.id}">Remove today's numbers</button>`;
+  return h;
+}
+ACT.shotSave = el => {
+  const id = el.dataset.ex, m = num($('#shMade').value), n = num($('#shTaken').value), t = today();
+  if (m == null || n == null || n < 1 || m < 0) return toast('Enter shots made and shots taken');
+  if (m > n) return toast('Made cannot be more than shots taken');
+  const k = skillSt(); k.shots = k.shots || {};
+  const a = (k.shots[id] || []).filter(s => s.d !== t);
+  a.push({ d: t, m: Math.round(m), n: Math.round(n) }); a.sort((x, y) => (x.d < y.d ? -1 : 1));
+  k.shots[id] = a.slice(-120);
+  if (!k.log.includes(t)) { k.log.push(t); k.log.sort(); }
+  commit(); toast(`Saved: ${Math.round(m)} of ${Math.round(n)}`);
+};
+ACT.shotDel = el => { const k = skillSt(), id = el.dataset.ex; k.shots[id] = shotList(id).filter(s => s.d !== today()); commit(); };
+
+/* ---------- physio visit summary ---------- */
+function physioSt() { if (!S.physio) S.physio = {}; const p = S.physio; p.notes = p.notes || []; p.days = p.days || 28; return p; }
+function physioData(days) {
+  const t = today();
+  const firstUse = [...Object.keys(S.rehab), ...Object.keys(S.heat), ...Object.keys(S.readiness), ...Object.keys(S.elbow)].sort()[0] || t;
+  let from = addDays(t, -(days - 1)); if (firstUse > from) from = firstUse;
+  const n = daysBetween(from, t) + 1, list = Array.from({ length: n }, (_, k) => addDays(from, k));
+  const inP = d => d >= from && d <= t;
+  const ex = PRESCRIBED.map(id => ({ id, name: EX.byId[id].name, rx: EX.byId[id].rxText, done: list.filter(d => S.rehab[d] && S.rehab[d][id]).length }));
+  const allFour = list.filter(d => PRESCRIBED.every(id => S.rehab[d] && S.rehab[d][id])).length;
+  const heat = list.filter(d => S.heat[d]).length;
+  const el = sortedElbow(), cur = el.filter(x => inP(x.date)), pFrom = addDays(from, -n), prev = el.filter(x => x.date >= pFrom && x.date < from);
+  const daily = cur.filter(x => x.daily != null), pDaily = prev.filter(x => x.daily != null);
+  const hi = daily.reduce((b, x) => (!b || x.daily > b.daily ? x : b), null);
+  const during = cur.filter(x => x.during != null), after = cur.filter(x => x.after != null);
+  const flags = [];
+  const mw = cur.filter(x => x.morningWorse).length; if (mw) flags.push(`Worse the next morning on ${mw} logged day${mw > 1 ? 's' : ''}.`);
+  const ns = cur.filter(x => x.newSymptoms); if (ns.length) flags.push(`New weakness, numbness, tingling or loss of function recorded on ${ns.map(x => fmtD(x.date)).join(', ')}.`);
+  const ag = [...new Set(cur.map(x => (x.aggravating || '').trim()).filter(Boolean))]; if (ag.length) flags.push(`Things I noted as aggravating: ${ag.map(esc).join('; ')}.`);
+  if (during.length) flags.push(`During exercise: average ${r1(avg(during.map(x => x.during)))}/10, highest ${Math.max(...during.map(x => x.during))}/10 (${during.length} entries).`);
+  if (after.length) flags.push(`After exercise: average ${r1(avg(after.map(x => x.after)))}/10, highest ${Math.max(...after.map(x => x.after))}/10 (${after.length} entries).`);
+  S.games.filter(g => inP(g.date) && g.painAny).forEach(g => flags.push(`Game on ${fmtD(g.date)}: pain noted${g.pain ? ' (' + esc(g.pain) + ')' : ''}.`));
+  const upper = list.filter(d => dayKey(d) === 'fri' && sessionDone(d)).length;
+  return {
+    from, to: t, n, full: n >= days, ex, allFour, heat,
+    pain: { n: daily.length, avg: daily.length ? r1(avg(daily.map(x => x.daily))) : null, prev: pDaily.length >= 3 ? r1(avg(pDaily.map(x => x.daily))) : null, hi, over: daily.filter(x => x.daily >= 4).length, pts: daily.map(x => ({ x: x.date, y: x.daily })) },
+    flags, upper, skills: skillLog().filter(inP).length, games: S.games.filter(g => inP(g.date)).length,
+    extra: ADDITIONAL.map(id => ({ name: EX.byId[id].name, ap: S.extraApproval[id] }))
+  };
+}
+const PHYSIO_QS = ['How much dribbling and shooting is right for my elbow at the moment?', 'Should any of my prescribed exercises or amounts change?', 'May I start any of the additional exercises? Which ones, and how much?', 'Are push-ups, rows and curls okay, and how heavy?', 'What should make me stop and get it checked again?'];
+function physioHTML() {
+  const p = physioSt(), d = physioData(p.days), pct = (a, b) => (b ? Math.round(a / b * 100) : 0);
+  let h = `<div class="seg" style="margin-bottom:10px">${[[14, '2 weeks'], [28, '4 weeks'], [56, '8 weeks']].map(([v, l]) => `<button class="${p.days === v ? 'on' : ''}" data-act="physioDays" data-v="${v}">${l}</button>`).join('')}</div>
+    <p class="small muted" style="margin:0 2px 12px">${fmtD(d.from)} to ${fmtD(d.to)} · ${d.n} day${d.n > 1 ? 's' : ''}${d.full ? '' : ' (since I started tracking)'}. Entered by me in HoopLab. Not a medical record.</p>`;
+  h += `<div class="card"><h3>Prescribed exercises</h3><div class="small muted">Assigned by Giovanni Versace · March 27, 2026</div>
+    <div class="bigline"><b>${pct(d.allFour, d.n)}%</b><span>of days all four done<br>(${d.allFour} of ${d.n} days)</span></div>
+    ${d.ex.map(e => `<div style="margin-top:10px"><div class="row between" style="align-items:flex-start;gap:10px"><span class="small"><b>${e.name}</b></span><span class="small muted nowrap">${e.done}/${d.n} days</span></div><div class="small faint" style="margin:1px 0 5px">${e.rx}</div>${bar(e.done / d.n, 'blue')}</div>`).join('')}
+    <div style="margin-top:12px"><div class="row between"><span class="small"><b>Heat</b> · 15 min</span><span class="small muted">${d.heat}/${d.n} days</span></div><div style="margin-top:5px">${bar(d.heat / d.n)}</div></div></div>`;
+  const P = d.pain;
+  h += `<div class="card"><h3>Elbow pain, 0 to 10</h3><div class="small muted">Daily rating from my morning check-in · ${P.n} entr${P.n === 1 ? 'y' : 'ies'}</div>
+    ${P.n ? `<div class="grid3" style="margin:10px 0"><div class="stat"><div class="k">Average</div><div class="v">${P.avg}</div><div class="d">${P.prev != null ? `was ${P.prev} before` : 'no earlier data'}</div></div><div class="stat"><div class="k">Highest</div><div class="v">${P.hi.daily}</div><div class="d">${fmtD(P.hi.date)}</div></div><div class="stat"><div class="k">Days at 4+</div><div class="v">${P.over}</div><div class="d">of ${P.n} rated</div></div></div>
+    ${lineChart({ series: [{ name: 'Daily pain', color: 'var(--acc)', pts: P.pts }], yMin: 0, yMax: 10, goal: 4, goalLabel: '4/10 limit', h: 150, alt: 'Daily elbow pain' })}` : '<div class="empty">No pain ratings in this period.</div>'}</div>`;
+  h += `<div class="card"><h3>Worth mentioning</h3>${d.flags.length ? `<ul class="bul small">${d.flags.map(f => `<li>${f}</li>`).join('')}</ul>` : '<div class="small muted" style="margin-top:4px">Nothing flagged in this period.</div>'}</div>`;
+  h += `<div class="card"><h3>What else the elbow has been doing</h3><div class="grid3" style="margin-top:10px"><div class="stat"><div class="k">Upper-body</div><div class="v">${d.upper}</div><div class="d">gym sessions</div></div><div class="stat"><div class="k">Court skills</div><div class="v">${d.skills}</div><div class="d">dribble + shoot</div></div><div class="stat"><div class="k">Games</div><div class="v">${d.games}</div><div class="d">played</div></div></div></div>`;
+  h += `<div class="card"><h3>Additional exercises</h3><div class="small muted">Not part of my prescription. I only do these if you approve them.</div>
+    ${d.extra.map(e => `<div class="row between" style="margin-top:9px"><span class="small">${e.name}</span>${e.ap && e.ap.approved ? `<span class="chip green">Approval recorded${e.ap.date ? ' ' + fmtD(e.ap.date) : ''}</span>` : '<span class="chip">Not approved</span>'}</div>`).join('')}</div>`;
+  h += `<div class="card"><h3>Questions to ask</h3><ul class="bul small">${PHYSIO_QS.map(q => `<li>${q}</li>`).join('')}</ul></div>`;
+  h += `<div class="card"><h3>What my physio said</h3><div class="small muted">Write it down here so the answer is not lost. HoopLab does not change your prescribed exercises from these notes.</div>
+    <div class="row" style="margin-top:10px"><input type="date" id="phDate" value="${today()}" style="flex:0 0 150px"></div>
+    <textarea id="phText" placeholder="e.g. Shooting is fine up to 50 shots, three days a week. Recheck in 4 weeks." style="margin-top:8px"></textarea>
+    <button class="btn primary block" style="margin-top:8px" data-act="physioNote">Save note</button>
+    ${[...p.notes].sort((a, b) => (a.date < b.date ? 1 : -1)).map(n => `<div class="pnote"><div class="row between"><b class="small">${fmtDL(n.date)}</b><button class="linkbtn small" data-act="physioNoteDel" data-id="${n.id}">Delete</button></div><div class="small" style="white-space:pre-wrap;margin-top:3px">${esc(n.text)}</div></div>`).join('')}</div>`;
+  h += `<button class="btn block" data-act="physioCopy">${IC.note} Copy summary as text</button>
+    <p class="small faint" style="margin-top:10px">This is my own tracking, for discussion. It is not a diagnosis, and it does not show whether the tendon is healing.</p>`;
+  return h;
+}
+function physioText() {
+  const p = physioSt(), d = physioData(p.days), P = d.pain, L = [];
+  L.push(`Elbow rehab summary: ${fmtD(d.from)} to ${fmtD(d.to)} (${d.n} days)`, 'Self-reported in HoopLab. Not a medical record.', '');
+  L.push('PRESCRIBED EXERCISES (Giovanni Versace, March 27, 2026)', `All four done on ${d.allFour} of ${d.n} days`);
+  d.ex.forEach(e => L.push(`- ${e.name} (${e.rx}): ${e.done}/${d.n} days`));
+  L.push(`- Heat 15 min: ${d.heat}/${d.n} days`, '');
+  L.push('DAILY ELBOW PAIN (0-10)');
+  if (P.n) L.push(`Average ${P.avg}${P.prev != null ? ` (previous period ${P.prev})` : ''}; highest ${P.hi.daily} on ${fmtD(P.hi.date)}; ${P.over} of ${P.n} rated days at 4 or more`); else L.push('No ratings in this period');
+  L.push('', 'WORTH MENTIONING');
+  if (d.flags.length) d.flags.forEach(f => L.push('- ' + f.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'"))); else L.push('Nothing flagged');
+  L.push('', `OTHER ELBOW LOAD: ${d.upper} upper-body gym sessions, ${d.skills} court skill sessions, ${d.games} games`, '');
+  L.push('ADDITIONAL EXERCISES (only with physiotherapist approval)');
+  d.extra.forEach(e => L.push(`- ${e.name}: ${e.ap && e.ap.approved ? 'approval recorded' + (e.ap.date ? ' ' + fmtD(e.ap.date) : '') : 'not approved'}`));
+  return L.join('\n');
+}
+ACT.physio = () => openSheet('Physio visit summary', physioHTML);
+ACT.physioDays = el => { physioSt().days = Number(el.dataset.v); commit(); };
+ACT.physioNote = () => {
+  const text = $('#phText').value.trim(); if (!text) return toast('Write the note first');
+  physioSt().notes.push({ id: uid(), date: $('#phDate').value || today(), text }); commit(); toast('Note saved');
+};
+ACT.physioNoteDel = async el => { if (!await ask('Delete this note?')) return; const p = physioSt(); p.notes = p.notes.filter(n => n.id !== el.dataset.id); commit(); };
+ACT.physioCopy = async () => {
+  const txt = physioText();
+  try { await navigator.clipboard.writeText(txt); toast('Summary copied'); }
+  catch (e) { openSheet('Summary as text', () => `<p class="small muted" style="margin-top:0">Copying is blocked here. Select the text below and copy it.</p><textarea readonly style="min-height:320px">${esc(txt)}</textarea>`); }
+};
+
+/* ---------- phone calendar reminders (.ics made on the device) ---------- */
+const CAL_DAYS = [['tue', 'TU', 'Game day', 'Warm up for 8 to 12 minutes. Afterwards, log the game in HoopLab.'], ['wed', 'WE', 'Easy aerobic', 'Easy, conversational cardio.'], ['thu', 'TH', 'Vertical day 1: squats + jumps', 'Squat set, rest, jump set, rest. Full effort on every jump.'], ['fri', 'FR', 'Upper body', 'Modify or skip anything that provokes the elbow.'], ['sat', 'SA', 'Vertical day 2: jumps + conditioning', 'Jumps first while fresh, then the intervals.'], ['sun', 'SU', 'Agility + easy aerobic', 'No jumping today. Controlled agility.']];
+function calSt() { if (!S.cal) S.cal = {}; const c = S.cal; c.workout = c.workout || '18:00'; c.rehab = c.rehab || '20:30'; c.weekly = c.weekly || '09:00'; c.on = Object.assign({ workout: true, rehab: true, weekly: true }, c.on || {}); return c; }
+function icsBuild(c, from) {
+  const pad = n => String(n).padStart(2, '0'), ymd = d => d.replace(/-/g, '');
+  const escT = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  const fold = l => { const out = []; while (l.length > 73) { out.push(l.slice(0, 73)); l = ' ' + l.slice(73); } out.push(l); return out.join('\r\n'); };
+  const now = new Date(), stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
+  const tEnd = (hm, mins) => { const [h, m] = hm.split(':').map(Number), e = Math.min(h * 60 + m + mins, 23 * 60 + 59); return pad(Math.floor(e / 60)) + pad(e % 60) + '00'; };
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HoopLab//Training reminders//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:HoopLab'];
+  const ev = (uidKey, date, hm, mins, rule, title, desc) => L.push('BEGIN:VEVENT', `UID:hooplab-${uidKey}@hooplab.local`, `DTSTAMP:${stamp}`, `DTSTART:${ymd(date)}T${hm.replace(':', '')}00`, `DTEND:${ymd(date)}T${tEnd(hm, mins)}`, `RRULE:${rule}`, `SUMMARY:${escT(title)}`, `DESCRIPTION:${escT(desc)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escT(title)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
+  const next = dk => { for (let k = 0; k < 7; k++) { const d = addDays(from, k); if (dayKey(d) === dk) return d; } return from; };
+  if (c.on.workout) CAL_DAYS.forEach(([dk, by, title, desc]) => ev('workout-' + dk, next(dk), c.workout, 45, `FREQ=WEEKLY;BYDAY=${by}`, 'HoopLab: ' + title, desc + ' Open HoopLab to follow along.'));
+  if (c.on.rehab) ev('rehab', from, c.rehab, 15, 'FREQ=DAILY', 'HoopLab: Elbow rehab + heat', 'Your 4 prescribed exercises and 15 minutes of heat. Keep discomfort below 4/10. Tick them off in HoopLab.');
+  if (c.on.weekly) ev('weekly', next('sun'), c.weekly, 10, 'FREQ=WEEKLY;BYDAY=SU', 'HoopLab: Weekly check', 'Weigh in (morning, before eating), choose progress, repeat or ease off for next week, and back up your data.');
+  L.push('END:VCALENDAR');
+  return L.map(fold).join('\r\n') + '\r\n';
+}
+function calHTML() {
+  const c = calSt();
+  const row = (k, title, sub) => `<div class="calrow"><label class="check" style="flex:1;margin:0"><input type="checkbox" name="on_${k}" data-chg="calChg" ${c.on[k] ? 'checked' : ''}><span class="grow"><b>${title}</b><span class="small muted" style="display:block">${sub}</span></span></label><input type="time" name="t_${k}" data-chg="calChg" value="${c[k]}" aria-label="${title} time"></div>`;
+  return `<div id="calForm"><p class="small muted" style="margin-top:0">This puts repeating events with alerts into your phone's own Calendar, so your phone reminds you even when HoopLab is closed. The file is made on this phone. Nothing is sent anywhere.</p>
+    ${row('workout', 'Workouts', 'Tuesday to Sunday')}${row('rehab', 'Elbow rehab + heat', 'Every day')}${row('weekly', 'Weekly check', 'Sunday')}
+    <button class="btn primary block" style="margin-top:14px" data-act="calSave">${IC.calendar} Add to Calendar</button>
+    <a class="btn block ghost" id="calLink" style="margin-top:8px" download="hooplab-reminders.ics" href="${calHref(c)}">Other way: open the calendar file</a>
+    <details class="more" open><summary>How it works on iPhone</summary><ol class="steps small"><li>Tap <b>Add to Calendar</b>. Your phone shows the share sheet, or the events straight away.</li><li>If you see the events, tap <b>Add All</b>.</li><li>If you see the share sheet with no Calendar option, choose <b>Save to Files</b>, open the file in the Files app, then tap <b>Add All</b>.</li></ol>
+    <p class="small muted">Each event repeats weekly. In Calendar you can drag one to a different time, and choose "all future events".</p>
+    <p class="small muted"><b>To change the times later:</b> set them here and add again. The same events are updated, not doubled. <b>To stop them:</b> delete an event in Calendar and choose "Delete All Future Events".</p></details></div>`;
+}
+function calRead() {
+  const c = calSt(), f = $('#calForm'); if (!f) return c;
+  ['workout', 'rehab', 'weekly'].forEach(k => { c.on[k] = !!fval(f, 'on_' + k); const v = fval(f, 't_' + k); if (/^\d\d:\d\d$/.test(v || '')) c[k] = v; });
+  return c;
+}
+ACT.calOpen = () => openSheet('Phone calendar reminders', calHTML);
+ACT.calSave = async () => {
+  const c = calRead();
+  if (!c.on.workout && !c.on.rehab && !c.on.weekly) return toast('Choose at least one reminder');
+  const r = await saveFile('hooplab-reminders.ics', icsBuild(c, today()), 'text/calendar');
+  if (r === 'cancelled') { save(); return; }
+  c.done = today(); commit(); toast(r === 'shared' ? 'Choose Calendar, or Save to Files then open it' : 'Calendar file saved. Open it to add the events');
+};
+/* second route: a plain link to the same file, kept in step with the form */
+const calHref = c => 'data:text/calendar;charset=utf-8,' + encodeURIComponent(icsBuild(c, today()));
+CHG.calChg = () => { const c = calRead(); save(); const a = $('#calLink'); if (a) a.href = calHref(c); };
+function calNudge() {
+  const c = calSt();
+  if (c.done || c.hide) return '';
+  return `<div class="card rowcard nudge" data-act="calOpen" role="button" tabindex="0"><span class="ic">${IC.calendar}</span><span class="grow"><b>Get reminders on your phone</b><span class="small muted" style="display:block">Add your week to Calendar · one time set-up</span></span><button class="linkbtn small" data-act="calHide" aria-label="Hide this">Hide</button></div>`;
+}
+ACT.calHide = (el, e) => { if (e) e.stopPropagation(); calSt().hide = true; commit(); };
 
 /* ---- coach.js ---- */
 /* HoopLab — Adaptive Coach (on-device rules) + AI Coach (Claude, opt-in).
@@ -3249,7 +3522,7 @@ function pGames() {
   else h += `<p class="small muted" style="margin-top:8px">Trends become meaningful after ~6 games.</p>`;
   h += secTitle('Conditioning by half') + `<div class="card">${lineChart({ series: [{ name: '1st half', color: 'var(--green)', pts: gs.map(g => ({ x: g.date, y: g.first })) }, { name: '2nd half', color: 'var(--acc2)', pts: gs.map(g => ({ x: g.date, y: g.second })) }, { name: 'Energy', color: 'var(--acc)', pts: gs.map(g => ({ x: g.date, y: g.energy })) }], yMin: 1, yMax: 5, legend: true, alt: 'Game ratings' })}</div>`;
   h += secTitle('Exertion & minutes') + `<div class="card">${lineChart({ series: [{ name: 'RPE', color: 'var(--red)', pts: gs.map(g => ({ x: g.date, y: g.rpe })) }], yMin: 0, yMax: 10, h: 120, alt: 'RPE' })}${lineChart({ series: [{ name: 'Minutes', color: 'var(--acc)', pts: gs.map(g => ({ x: g.date, y: g.duration })) }], h: 120, empty: '', alt: 'Minutes', legend: true })}</div>`;
-  h += `<div class="list">${[...gs].reverse().map(g => `<div class="li tap" data-act="gameForm" data-id="${g.id}"><div class="grow"><div class="t">${fmtDL(g.date)} · ${g.points ?? 0} pts</div><div class="s">${g.duration ?? '—'} min · energy ${g.energy}/5 · RPE ${g.rpe} · halves ${g.first ?? '—'}/${g.second ?? '—'} · heavy legs: ${{ no: 'no', some: 'a bit', yes: 'yes' }[g.heavy] || '—'}${g.painAny ? ' · <span style="color:var(--red)">pain</span>' : ''}</div></div><span class="chev">${IC.chev}</span></div>`).join('')}</div>`;
+  h += `<div class="list">${[...gs].reverse().map(g => `<div class="li tap" data-act="gameForm" data-id="${g.id}"><div class="grow"><div class="t">${fmtDL(g.date)} · ${g.points ?? 0} pts</div><div class="s">${g.duration ?? '—'} min · energy ${g.energy}/5 · RPE ${g.rpe} · halves ${g.first ?? '—'}/${g.second ?? '—'} · heavy legs: ${{ no: 'no', some: 'a bit', yes: 'yes' }[g.heavy] || '—'}${g.painAny ? ' · <span style="color:var(--red)">pain</span>' : ''}${gameUsedText(g).length ? ` · <span class="acc">used: ${gameUsedText(g).join(', ')}</span>` : ''}</div></div><span class="chev">${IC.chev}</span></div>`).join('')}</div>`;
   return h;
 }
 
@@ -3378,6 +3651,7 @@ function settingsHTML() {
     <button class="btn block" data-act="copyBackup">${IC.note} Copy backup text (data only)</button>
     <label class="btn block">${IC.upload} Restore from backup…<input type="file" accept=".json,application/json" data-chg="importData" style="display:none"></label></div>
     <div class="card flat tight small" style="margin-top:12px" id="storageInfo">Checking storage…</div>
+    <div class="divider"></div><h4>Phone reminders</h4><p class="small muted">Add your week to your phone's Calendar so it reminds you about workouts, rehab and the weekly check.</p><button class="btn block" data-act="calOpen">${IC.calendar} Phone calendar reminders</button>
     <div class="divider"></div><h4>Install on iPhone</h4><ol class="steps small"><li>Open HoopLab's HTTPS address in <b>Safari</b>.</li><li>Tap the <b>Share</b> button → <b>Add to Home Screen</b>.</li><li>Open HoopLab from the new icon — it runs full-screen and works offline.</li></ol>
     <p class="small muted">Home Screen install and offline mode need the app to be served over HTTPS. A downloaded HTML file opened directly is not an installable PWA.</p>
     <div class="divider"></div><h4>Privacy & safety</h4><ul class="bul small"><li>No account, no server, no analytics, no ads. Nothing you enter leaves this device unless you run an AI review, which sends a numbers-only training summary to Claude. See Coach → What gets sent.</li><li>Photos stay on this device (IndexedDB).</li><li>HoopLab is a training and self-monitoring tool — not a substitute for medical care or individualised physiotherapy. Readiness colours are not medical clearance, and no vertical jump number guarantees a dunk.</li></ul>
