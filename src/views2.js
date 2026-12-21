@@ -165,13 +165,13 @@ function vDunk() {
       <p class="small muted" style="margin:10px 0 0"><b>Touching the rim is not dunking.</b> A dunk also needs clearance above the rim, ball control, grip, a good approach and safe landings. No vertical number guarantees one.</p></div>`;
   }
   // measurements
-  h += secTitle('Vertical jump measurements', `<button class="btn sm primary" data-act="jumpForm">${IC.plus} Add</button>`);
+  h += secTitle('Vertical jump', `<button class="btn sm" data-act="jumpForm">${IC.plus} Add</button>`);
   const js = sortedJumps();
-  h += `<div class="card">${lineChart({ series: [{ name: 'Standing vertical', color: 'var(--acc2)', pts: js.map(j => ({ x: j.date, y: j.standing })) }, { name: 'Approach vertical', color: 'var(--acc)', pts: js.map(j => ({ x: j.date, y: j.approach })) }], legend: true, empty: 'No measurements yet. Test on a fresh day after a warm-up — best of 3 attempts, every ~4 weeks.', alt: 'Vertical jump history' })}`;
+  h += `<div class="card"><button class="btn block primary" data-act="camOpen" style="margin-bottom:12px">${IC.camera} Measure with camera</button>${lineChart({ series: [{ name: 'Standing vertical', color: 'var(--acc2)', pts: js.map(j => ({ x: j.date, y: j.standing })) }, { name: 'Approach vertical', color: 'var(--acc)', pts: js.map(j => ({ x: j.date, y: j.approach })) }], legend: true, empty: 'No measurements yet. Test on a fresh day after a warm-up — best of 3 attempts, every ~4 weeks.', alt: 'Vertical jump history' })}`;
   if (js.length) {
     const first = js[0], last = js[js.length - 1];
     if (js.length > 1) h += `<div class="grid2" style="margin-top:10px"><div class="stat"><div class="k">Standing change</div><div class="v">${first.standing != null && last.standing != null ? (last.standing - first.standing >= 0 ? '+' : '') + r1(last.standing - first.standing) : '—'}<small> in</small></div></div><div class="stat"><div class="k">Approach change</div><div class="v">${first.approach != null && last.approach != null ? (last.approach - first.approach >= 0 ? '+' : '') + r1(last.approach - first.approach) : '—'}<small> in</small></div></div></div>`;
-    h += `<table class="tbl" style="margin-top:10px"><tr><th>Date</th><th>Reach</th><th>Stand</th><th>Appr</th><th>Touch</th><th></th></tr>${[...js].reverse().map(j => `<tr><td>${fmtD(j.date)}</td><td>${j.reach ?? '—'}</td><td>${j.standing ?? '—'}</td><td>${j.approach ?? '—'}</td><td>${j.reach != null && j.approach != null ? r1(j.reach + j.approach) : '—'}</td><td><button class="linkbtn" data-act="jumpForm" data-id="${j.id}">Edit</button></td></tr>`).join('')}</table>`;
+    h += `<table class="tbl" style="margin-top:10px"><tr><th>Date</th><th>Reach</th><th>Stand</th><th>Appr</th><th>Touch</th><th></th></tr>${[...js].reverse().map(j => `<tr><td>${fmtD(j.date)}${j.cam ? ' <span class="camtag" title="Measured with camera">cam</span>' : ''}</td><td>${j.reach ?? '—'}</td><td>${j.standing ?? '—'}</td><td>${j.approach ?? '—'}</td><td>${j.reach != null && j.approach != null ? r1(j.reach + j.approach) : '—'}</td><td><button class="linkbtn" data-act="jumpForm" data-id="${j.id}">Edit</button></td></tr>`).join('')}</table>`;
   }
   h += `</div>`;
   // milestones
@@ -208,6 +208,7 @@ ACT.jumpForm = el => {
 ACT.jumpSave = el => {
   const f = $('#jForm');
   const j = { id: el.dataset.id || uid(), date: fval(f, 'date') || today(), reach: num(fval(f, 'reach')), standing: num(fval(f, 'standing')), approach: num(fval(f, 'approach')), notes: fval(f, 'notes') };
+  const was = S.jumps.find(x => x.id === j.id); if (was && was.cam) j.cam = true;
   if (j.standing == null && j.approach == null) return toast('Enter at least one vertical');
   if (j.reach != null && (S.profile.standingReach == null || j.date >= (S.profile.reachDate || ''))) { S.profile.standingReach = j.reach; S.profile.reachDate = j.date; }
   const i = S.jumps.findIndex(x => x.id === j.id); if (i >= 0) S.jumps[i] = j; else S.jumps.push(j);

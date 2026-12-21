@@ -548,3 +548,23 @@ button.stat.tile:active{transform:scale(.97);background:var(--surface2)}
 .stlist+.stnote{padding-top:10px}
 .stlist .li:first-child::before{content:"";position:absolute;top:0;left:14px;right:0;height:.5px;background:var(--border)}
 
+
+/* ---- v1.10: measure a jump with the camera ---- */
+.camstage{background:#000;border-radius:18px;overflow:hidden;height:40vh;min-height:210px;display:grid;place-items:center;cursor:zoom-in;touch-action:manipulation}
+.camstage video{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;transition:transform .25s var(--ease)}
+.camstage video.zoom{transform:scale(2.6)}
+.camctl{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:4px}
+.camctl .btn{padding:0;min-height:46px;font-variant-numeric:tabular-nums}
+.camline{display:flex;justify-content:space-between;gap:10px;margin:8px 0 0;font-variant-numeric:tabular-nums}
+.camhint{margin:12px 0 10px;font-size:15.5px}
+.camhint.bad{color:var(--red)}
+.cammark{flex-direction:column;gap:1px;min-height:60px;padding:6px 8px;line-height:1.2}
+.cammark small{color:var(--muted);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums}
+.cammark.set{background:var(--green-soft)!important;color:var(--green)}
+.cammark.set small{color:inherit;opacity:.85}
+.camres{margin-top:12px;text-align:center}
+.cambig{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.cambig small{font-size:20px;font-weight:650;color:var(--muted)}
+.camres label.f{text-align:left}
+.camtag{font-size:10.5px;font-weight:700;color:var(--acc2);border:1px solid currentColor;border-radius:5px;padding:0 4px;vertical-align:1px;text-transform:uppercase;letter-spacing:.03em}
+label.linkbtn{display:inline-block}

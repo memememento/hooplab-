@@ -1,6 +1,6 @@
 /* HoopLab — core: utilities, storage, photos DB, charts, icons, timer, sheets */
 'use strict';
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.10.0';
 const LS_KEY = 'hooplab.v1';
 
 /* ---------- dates & utils ---------- */

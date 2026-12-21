@@ -11,7 +11,7 @@ import base64, datetime, os, re, shutil
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC, DIST = os.path.join(ROOT, 'src'), ROOT
 VERSION = re.search(r"APP_VERSION = '([^']+)'", open(os.path.join(SRC, 'core.js'), encoding='utf-8').read()).group(1)
-JS_ORDER = ['figures.js', 'exercises.js', 'program.js', 'core.js', 'app.js', 'views2.js', 'skills.js', 'extras.js', 'coach.js', 'views3.js']
+JS_ORDER = ['figures.js', 'exercises.js', 'program.js', 'core.js', 'app.js', 'views2.js', 'jumpcam.js', 'skills.js', 'extras.js', 'coach.js', 'views3.js']
 ICONS = [('icon-192.png', 192, False), ('icon-512.png', 512, False), ('icon-maskable-512.png', 512, True), ('apple-touch-icon.png', 180, False)]
 
 def read(*p):
