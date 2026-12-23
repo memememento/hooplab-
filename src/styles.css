@@ -745,3 +745,37 @@ main.enter .chart .area,main.fade .chart .area{animation:fadeIn .7s ease .75s bo
 main.enter .chart .pt,main.fade .chart .pt,main.enter .chart .tag,main.fade .chart .tag{animation:fadeIn .4s ease .95s both}
 main.enter .chart .cbar,main.fade .chart .cbar{transform-box:fill-box;transform-origin:50% 100%;animation:chartBar .6s var(--ease) calc(.08s + var(--i) * 28ms) both}
 @media (prefers-reduced-motion:reduce){.chart .halo{animation:none;opacity:0}main.enter .chart .ln.draw,main.fade .chart .ln.draw{stroke-dasharray:none;animation:none}main.enter .chart .area,main.fade .chart .area,main.enter .chart .pt,main.fade .chart .pt,main.enter .chart .tag,main.fade .chart .tag,main.enter .chart .cbar,main.fade .chart .cbar{animation:none}}
+
+/* ---- v1.15: opening screen ---- */
+#splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;pointer-events:none;animation:splashOut .34s ease .95s forwards}
+#splash .sp-in{display:grid;justify-items:center;gap:2px;transform:translateY(-4vh)}
+#splash svg{display:block;overflow:visible;width:232px;height:auto}
+#splash .sp-rim{fill:none;stroke:var(--text);stroke-width:6;stroke-linecap:round}
+#splash .sp-net{fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;transform-origin:100px 97px;animation:splashNet .6s ease-out .4s both}
+#splash .sp-ball{animation:splashBall .66s cubic-bezier(.5,0,.85,.55) .05s both}
+#splash .sp-ball circle{fill:var(--acc)}
+#splash .sp-ball path{fill:none;stroke:var(--bg);stroke-width:2.6;stroke-linecap:round}
+#splash .sp-word{font-size:34px;font-weight:800;letter-spacing:-.03em;animation:splashWord .4s var(--ease) .3s both}
+#splash .sp-word b{color:var(--acc);font-weight:800}
+@keyframes splashBall{0%{transform:translateY(-70px)}72%{opacity:1}100%{transform:translateY(188px);opacity:0}}
+@keyframes splashNet{0%{transform:none}28%{transform:scale(.9,1.24)}55%{transform:scale(1.04,.94)}78%{transform:scale(.98,1.05)}100%{transform:none}}
+@keyframes splashWord{from{opacity:0;transform:translateY(10px)}}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+/* the first screen waits for the mark to clear before it animates in */
+body.splashing main,body.splashing main *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){#splash{display:none}}
+
+/* ---- v1.15: one finish for every card ---- */
+/* depth: a soft top edge in the dark theme, a soft lift in the light one */
+.card,.list{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 0 rgba(0,0,0,.35)}
+:root[data-theme="light"] .card,:root[data-theme="light"] .list{box-shadow:0 1px 2px rgba(0,0,0,.05),0 12px 26px -18px rgba(0,0,0,.2)}
+button.stat.tile{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 0 rgba(0,0,0,.35)}
+:root[data-theme="light"] button.stat.tile{box-shadow:0 1px 2px rgba(0,0,0,.05),0 12px 26px -18px rgba(0,0,0,.2)}
+/* glow: the lead card on each screen is lit from its top-left corner in its own colour */
+.lit{background:linear-gradient(150deg,color-mix(in srgb,var(--glow,var(--acc)) 17%,var(--surface)) 0%,var(--surface) min(56%,250px))}
+button.stat.tile.lit{background:linear-gradient(150deg,color-mix(in srgb,var(--glow,var(--acc)) 15%,var(--surface)) 0%,var(--surface) 62%)}
+button.stat.tile.lit:active{background:var(--surface2)}
+.glow-acc{--glow:var(--acc)}.glow-blue{--glow:var(--acc2)}.glow-green{--glow:var(--green)}.glow-red{--glow:#ff375f}
+/* nested tiles share one corner radius and one inner edge */
+.card .stat,.sheet .stat{border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+:root[data-theme="light"] .card .stat,:root[data-theme="light"] .sheet .stat{box-shadow:none}

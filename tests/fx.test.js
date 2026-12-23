@@ -201,6 +201,32 @@ const { serve, ok, done, PHONE, dismissCele } = require('./lib');
   ok(ch.grad && ch.lines === 2 && ch.halo === 1 && ch.d.includes('C') && !ch.one, 'lines are smooth, the main one has a soft fill, and a single reading still draws');
   ok(ch.cbar === 2 && ch.track === 3 && ch.nowBar, 'bar charts keep a track for every day and highlight the latest bar');
 
+  /* ---- opening screen ---- */
+  {
+    const ctx2 = await browser.newContext(PHONE), p2 = await ctx2.newPage(), e2 = []; p2.on('pageerror', e => e2.push(String(e)));
+    await p2.goto(srv.url); await p2.waitForSelector('[data-act="tab"]');
+    const first = await p2.evaluate(() => { const s = document.getElementById('splash'), cs = s && getComputedStyle(s); return { there: !!s, word: s ? s.querySelector('.sp-word').textContent : '', pe: cs ? cs.pointerEvents : '', z: cs ? +cs.zIndex : 0, hold: document.body.classList.contains('splashing') }; });
+    ok(first.there && first.word === 'HoopLab' && first.pe === 'none' && first.z >= 200 && first.hold, 'the opening screen shows the HoopLab mark on top and never blocks taps', JSON.stringify(first));
+    await p2.click('[data-act="tab"][data-tab="dunk"]');
+    ok(await p2.evaluate(() => ui.tab === 'dunk'), 'the app underneath already responds while the mark is showing');
+    await p2.waitForFunction(() => !document.getElementById('splash') && !document.body.classList.contains('splashing'), null, { timeout: 4000 });
+    ok(e2.length === 0, 'the mark clears itself within a couple of seconds and leaves nothing behind', e2.join(' | '));
+    await ctx2.close();
+    const ctx3 = await browser.newContext(Object.assign({}, PHONE, { reducedMotion: 'reduce' })), p3 = await ctx3.newPage();
+    await p3.goto(srv.url); await p3.waitForSelector('[data-act="tab"]');
+    ok(await p3.evaluate(() => !document.getElementById('splash') && !document.body.classList.contains('splashing')), 'with reduced motion there is no opening animation');
+    await ctx3.close();
+  }
+  /* ---- card finish ---- */
+  const lit = await page.evaluate(() => {
+    const out = {}; ui.tab = 'progress'; ui.progTab = 'overview'; render(true, false);
+    out.tiles = document.querySelectorAll('#main button.stat.tile.lit').length; out.tileBg = getComputedStyle(document.querySelector('#main button.stat.tile.lit')).backgroundImage.includes('gradient');
+    ui.tab = 'elbow'; render(true, false); out.rehab = !!document.querySelector('#main .card.rehab-today.lit.glow-blue');
+    out.shadow = getComputedStyle(document.querySelector('#main .card')).boxShadow !== 'none'; out.wide = document.documentElement.scrollWidth > innerWidth;
+    return out;
+  });
+  ok(lit.tiles === 6 && lit.tileBg && lit.rehab && lit.shadow && !lit.wide, 'lead cards carry their colour glow and every card has the shared finish', JSON.stringify(lit));
+
   ok(errors.length === 0, 'no page errors', errors.join(' | '));
   await browser.close(); await srv.close(); done();
 })().catch(e => { console.error(e); process.exit(1); });

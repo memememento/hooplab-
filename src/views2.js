@@ -29,7 +29,7 @@ function vElbow() {
   const adv = elbowAdvice();
   if (adv) h += notice(adv.lvl === 'danger' ? 'danger' : 'warn', adv.long);
   // today's checklist comes first
-  h += `<div class="card rehab-today"><div class="card-head"><div class="ic blue">${IC.elbow}</div><div class="grow"><h3>Today's rehab</h3><div class="muted small" id="rehabCount">${rc} of 4 done${heat ? ' · heat done' : ''}</div></div>${ring(rc / 4, rc >= 4 ? IC.check : `${rc}/4`)}</div>
+  h += `<div class="card rehab-today lit glow-blue"><div class="card-head"><div class="ic blue">${IC.elbow}</div><div class="grow"><h3>Today's rehab</h3><div class="muted small" id="rehabCount">${rc} of 4 done${heat ? ' · heat done' : ''}</div></div>${ring(rc / 4, rc >= 4 ? IC.check : `${rc}/4`)}</div>
     <div class="list">${PRESCRIBED.map(id => { const ex = EX.byId[id], done = S.rehab[t] && S.rehab[t][id]; return `<div class="li tap${done ? ' isdone' : ''}" data-act="exOpen" data-ex="${id}"><div class="thumb">${thumb(ex)}</div><div class="grow"><div class="t">${ex.name}</div><div class="s">${ex.rxText}</div></div>${statusBtn(done ? 'done' : '', 'rehabToggle', `data-ex="${id}" data-date="${t}"`)}</div>`; }).join('')}
       <div class="li${heat ? ' isdone' : ''}"><div class="thumb ic">${IC.flame}</div><div class="grow"><div class="t">Heat</div><div class="s">15 minutes · <button class="linkbtn" data-act="timer" data-sec="900" data-label="Heat 15 min">Start timer</button></div></div>${statusBtn(heat ? 'done' : '', 'heatToggle', `data-date="${t}"`)}</div></div>
     <p class="small" style="margin:12px 0 0"><b class="acc">Keep discomfort below 4/10 during exercises.</b> Adjust effort or repetitions if necessary. Apply heat at least once daily for 15 minutes.</p>

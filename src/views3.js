@@ -20,7 +20,8 @@ function pOverview() {
   const pAvg = avg(pDays.map(proteinTotal));
   const ws = weekStats(mondayOf(t)), lj = latestJump(), gs = sortedGames(), lg = gs[gs.length - 1];
   const el7 = last7.map(d => S.elbow[d]).filter(x => x && x.daily != null);
-  const tile = (k, label, v, d) => `<button class="stat tile" data-act="pChart" data-k="${k}"><div class="k">${label}<span class="chev">${IC.chev}</span></div><div class="v">${v}</div><div class="d">${d}</div></button>`;
+  const GLOW = { weight: 'green', protein: 'green', week: 'acc', vert: 'acc', elbow: 'blue', games: 'red' };
+  const tile = (k, label, v, d) => `<button class="stat tile lit glow-${GLOW[k]}" data-act="pChart" data-k="${k}"><div class="k">${label}<span class="chev">${IC.chev}</span></div><div class="v">${v}</div><div class="d">${d}</div></button>`;
   let h = `<div class="grid2">
     ${tile('weight', 'Weight', `${lw ? lw.lb : NIL}<small> lb</small>`, `${lw ? `${Math.max(0, r1(lw.lb - goal))} lb to goal (${goal})` : 'Add a weigh-in'}${bar(lw ? (start - lw.lb) / Math.max(0.1, start - goal) : 0, 'green')}`)}
     ${tile('protein', 'Protein, 7-day avg', `${pAvg != null ? Math.round(pAvg) : NIL}<small> g</small>`, `${pDays.length} day${pDays.length === 1 ? '' : 's'} logged · goal ${S.profile.proteinGoal}`)}
@@ -46,7 +47,7 @@ ACT.pChart = el => { const c = P_CHART[el.dataset.k]; if (c) openSheet(c[0], c[1
 /* ---------- weight ---------- */
 function pBody() {
   const ws = sortedWeights(), lw = ws[ws.length - 1], start = S.profile.startWeight, goal = S.profile.goalWeight;
-  let h = `<div class="card"><div class="grid3"><div class="stat"><div class="k">Current</div><div class="v">${lw ? lw.lb : NIL}</div></div><div class="stat"><div class="k">Start</div><div class="v">${start}</div></div><div class="stat"><div class="k">Goal</div><div class="v">${goal}</div></div></div>
+  let h = `<div class="card lit glow-green"><div class="grid3"><div class="stat"><div class="k">Current</div><div class="v">${lw ? lw.lb : NIL}</div></div><div class="stat"><div class="k">Start</div><div class="v">${start}</div></div><div class="stat"><div class="k">Goal</div><div class="v">${goal}</div></div></div>
     <div class="grid2" style="margin-top:8px"><div class="stat"><div class="k">Total change</div><div class="v">${lw ? (lw.lb - start > 0 ? '+' : '') + r1(lw.lb - start) : NIL}<small> lb</small></div></div><div class="stat"><div class="k">Remaining</div><div class="v">${lw ? Math.max(0, r1(lw.lb - goal)) : r1(start - goal)}<small> lb</small></div></div></div>
     <div style="margin-top:10px">${bar(lw ? (start - lw.lb) / Math.max(0.1, start - goal) : 0, 'green')}</div>
     <button class="linkbtn" data-act="settings">Change start / goal weight</button></div>`;
@@ -73,7 +74,7 @@ function recentFoods() {
 function pFuel() {
   const d = ui.fuelDate, list = S.protein[d] || [], tot = proteinTotal(d), goal = S.profile.proteinGoal;
   let h = `<div class="row between" style="margin-bottom:8px"><button class="iconbtn" data-act="fuelNav" data-d="-1" aria-label="Previous day">${IC.back}</button><b>${d === today() ? 'Today' : fmtDL(d)}</b><button class="iconbtn" data-act="fuelNav" data-d="1" aria-label="Next day" ${d >= today() ? 'disabled style="opacity:.3"' : ''}>${IC.chev}</button></div>`;
-  h += `<div class="card"><div class="row between"><div><div class="big">${tot}<small class="muted" style="font-size:16px"> / ${goal} g</small></div><div class="small muted">${tot >= goal ? 'Target reached ✓' : `${goal - tot} g remaining`}</div></div>${ring(tot / goal, Math.round(tot / goal * 100) + '%')}</div><div style="margin-top:10px">${bar(tot / goal, tot >= goal ? 'green' : '')}</div>
+  h += `<div class="card lit glow-green"><div class="row between"><div><div class="big">${tot}<small class="muted" style="font-size:16px"> / ${goal} g</small></div><div class="small muted">${tot >= goal ? 'Target reached ✓' : `${goal - tot} g remaining`}</div></div>${ring(tot / goal, Math.round(tot / goal * 100) + '%')}</div><div style="margin-top:10px">${bar(tot / goal, tot >= goal ? 'green' : '')}</div>
     <div class="row" style="margin-top:8px"><span class="small muted grow">Daily target</span><input type="number" inputmode="numeric" style="width:96px" value="${goal}" data-chg="proteinGoal"><span class="small muted">g</span></div></div>`;
   h += `<div class="card" id="pForm"><h3>Add food</h3><label class="f">Food (optional)</label><input type="text" name="name" placeholder="e.g. Greek yogurt 1 cup"><div class="grid2"><div><label class="f">Protein (g)</label><input type="number" inputmode="decimal" name="g" placeholder="20"></div><div><label class="f">Meal</label><select name="meal">${['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Pre-game', 'Post-workout'].map(m => `<option>${m}</option>`).join('')}</select></div></div>
     <button class="btn primary block" style="margin-top:10px" data-act="pAdd" data-date="${d}">${IC.plus} Add</button>

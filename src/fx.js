@@ -119,6 +119,18 @@ ACT.msOpen = el => {
   });
 };
 
+/* ---------- opening screen ----------
+   The mark is plain HTML + CSS in the page, so it shows before any of this runs and fades by itself.
+   Here we only hold the first screen's entrance animations until the mark starts to clear, then tidy up. */
+(() => {
+  const s = document.getElementById('splash'); if (!s) return;
+  if (lessMotion()) { s.remove(); return; }
+  document.body.classList.add('splashing');
+  const go = () => document.body.classList.remove('splashing');
+  setTimeout(go, 800);
+  s.addEventListener('animationend', e => { if (e.target === s) { go(); s.remove(); } });
+})();
+
 /* ---------- Dunk Lab: the rim, to scale ----------
    Side view with one scale for everything (2.5 units per inch): the floor, the rim at 120 in, your standing reach,
    your highest measured touch, and the estimated dunk line (rim + your chosen clearance). */

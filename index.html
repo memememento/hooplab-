@@ -761,9 +761,50 @@ main.enter .chart .area,main.fade .chart .area{animation:fadeIn .7s ease .75s bo
 main.enter .chart .pt,main.fade .chart .pt,main.enter .chart .tag,main.fade .chart .tag{animation:fadeIn .4s ease .95s both}
 main.enter .chart .cbar,main.fade .chart .cbar{transform-box:fill-box;transform-origin:50% 100%;animation:chartBar .6s var(--ease) calc(.08s + var(--i) * 28ms) both}
 @media (prefers-reduced-motion:reduce){.chart .halo{animation:none;opacity:0}main.enter .chart .ln.draw,main.fade .chart .ln.draw{stroke-dasharray:none;animation:none}main.enter .chart .area,main.fade .chart .area,main.enter .chart .pt,main.fade .chart .pt,main.enter .chart .tag,main.fade .chart .tag,main.enter .chart .cbar,main.fade .chart .cbar{animation:none}}
+
+/* ---- v1.15: opening screen ---- */
+#splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;pointer-events:none;animation:splashOut .34s ease .95s forwards}
+#splash .sp-in{display:grid;justify-items:center;gap:2px;transform:translateY(-4vh)}
+#splash svg{display:block;overflow:visible;width:232px;height:auto}
+#splash .sp-rim{fill:none;stroke:var(--text);stroke-width:6;stroke-linecap:round}
+#splash .sp-net{fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;transform-origin:100px 97px;animation:splashNet .6s ease-out .4s both}
+#splash .sp-ball{animation:splashBall .66s cubic-bezier(.5,0,.85,.55) .05s both}
+#splash .sp-ball circle{fill:var(--acc)}
+#splash .sp-ball path{fill:none;stroke:var(--bg);stroke-width:2.6;stroke-linecap:round}
+#splash .sp-word{font-size:34px;font-weight:800;letter-spacing:-.03em;animation:splashWord .4s var(--ease) .3s both}
+#splash .sp-word b{color:var(--acc);font-weight:800}
+@keyframes splashBall{0%{transform:translateY(-70px)}72%{opacity:1}100%{transform:translateY(188px);opacity:0}}
+@keyframes splashNet{0%{transform:none}28%{transform:scale(.9,1.24)}55%{transform:scale(1.04,.94)}78%{transform:scale(.98,1.05)}100%{transform:none}}
+@keyframes splashWord{from{opacity:0;transform:translateY(10px)}}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+/* the first screen waits for the mark to clear before it animates in */
+body.splashing main,body.splashing main *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){#splash{display:none}}
+
+/* ---- v1.15: one finish for every card ---- */
+/* depth: a soft top edge in the dark theme, a soft lift in the light one */
+.card,.list{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 0 rgba(0,0,0,.35)}
+:root[data-theme="light"] .card,:root[data-theme="light"] .list{box-shadow:0 1px 2px rgba(0,0,0,.05),0 12px 26px -18px rgba(0,0,0,.2)}
+button.stat.tile{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 0 rgba(0,0,0,.35)}
+:root[data-theme="light"] button.stat.tile{box-shadow:0 1px 2px rgba(0,0,0,.05),0 12px 26px -18px rgba(0,0,0,.2)}
+/* glow: the lead card on each screen is lit from its top-left corner in its own colour */
+.lit{background:linear-gradient(150deg,color-mix(in srgb,var(--glow,var(--acc)) 17%,var(--surface)) 0%,var(--surface) min(56%,250px))}
+button.stat.tile.lit{background:linear-gradient(150deg,color-mix(in srgb,var(--glow,var(--acc)) 15%,var(--surface)) 0%,var(--surface) 62%)}
+button.stat.tile.lit:active{background:var(--surface2)}
+.glow-acc{--glow:var(--acc)}.glow-blue{--glow:var(--acc2)}.glow-green{--glow:var(--green)}.glow-red{--glow:#ff375f}
+/* nested tiles share one corner radius and one inner edge */
+.card .stat,.sheet .stat{border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+:root[data-theme="light"] .card .stat,:root[data-theme="light"] .sheet .stat{box-shadow:none}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="sp-in">
+<svg viewBox="0 0 200 190" width="200" height="190">
+<g class="sp-ball"><circle cx="100" cy="0" r="25"/><path d="M100 -25v50M75 0h50M84 -19q13 19 0 38M116 -19q-13 19 0 38"/></g>
+<path class="sp-net" d="M66 97l9 44h50l9 -44M83 97l4 44M100 97v44M117 97l-4 44M69 112h62M72 127h56"/>
+<path class="sp-rim" d="M60 96h80"/>
+</svg>
+<div class="sp-word">Hoop<b>Lab</b></div></div></div>
 <header class="topbar">
   <div class="tb-title" id="tbTitle" aria-hidden="true"></div>
   <button class="iconbtn" id="setBtn" data-act="settings" aria-label="Settings and backup"></button>
@@ -1935,7 +1976,7 @@ const PROGRAM = (() => {
 /* ---- core.js ---- */
 /* HoopLab — core: utilities, storage, photos DB, charts, icons, timer, sheets */
 'use strict';
-const APP_VERSION = '1.14.0';
+const APP_VERSION = '1.15.0';
 const LS_KEY = 'hooplab.v1';
 
 /* ---------- dates & utils ---------- */
@@ -2940,7 +2981,7 @@ ACT.libCat = el => { ui.libCat = el.dataset.c; render(true, 'fade'); };
 /* ---------- 8-week program & progression ---------- */
 function vProgram() {
   const wk = S.program.week, ph = curPhase();
-  let h = `<div class="card"><div class="row between"><div><div class="muted small" style="font-weight:650">CURRENT PROGRAM WEEK</div><div class="big">Week ${wk}</div><div class="acc" style="font-weight:700">${PROGRAM.PHASES[ph].name}</div></div>${ring(Math.min(wk, 8) / 8, wk <= 8 ? `${wk}/8` : '8+')}</div>
+  let h = `<div class="card lit"><div class="row between"><div><div class="muted small" style="font-weight:650">CURRENT PROGRAM WEEK</div><div class="big">Week ${wk}</div><div class="acc" style="font-weight:700">${PROGRAM.PHASES[ph].name}</div></div>${ring(Math.min(wk, 8) / 8, wk <= 8 ? `${wk}/8` : '8+')}</div>
     <p class="small muted" style="margin-top:8px">The program does <b>not</b> advance automatically. Each week, the progression check looks at completion, soreness, technique, pain and recovery — then you decide.</p>
     <button class="btn primary block" data-act="progCheck">Weekly progression check</button>
     <label class="check" style="margin-top:8px"><input type="checkbox" data-chg="deload" ${S.program.deload ? 'checked' : ''}> Make this a lighter (deload) week</label></div>`;
@@ -3070,7 +3111,7 @@ function vElbow() {
   const adv = elbowAdvice();
   if (adv) h += notice(adv.lvl === 'danger' ? 'danger' : 'warn', adv.long);
   // today's checklist comes first
-  h += `<div class="card rehab-today"><div class="card-head"><div class="ic blue">${IC.elbow}</div><div class="grow"><h3>Today's rehab</h3><div class="muted small" id="rehabCount">${rc} of 4 done${heat ? ' · heat done' : ''}</div></div>${ring(rc / 4, rc >= 4 ? IC.check : `${rc}/4`)}</div>
+  h += `<div class="card rehab-today lit glow-blue"><div class="card-head"><div class="ic blue">${IC.elbow}</div><div class="grow"><h3>Today's rehab</h3><div class="muted small" id="rehabCount">${rc} of 4 done${heat ? ' · heat done' : ''}</div></div>${ring(rc / 4, rc >= 4 ? IC.check : `${rc}/4`)}</div>
     <div class="list">${PRESCRIBED.map(id => { const ex = EX.byId[id], done = S.rehab[t] && S.rehab[t][id]; return `<div class="li tap${done ? ' isdone' : ''}" data-act="exOpen" data-ex="${id}"><div class="thumb">${thumb(ex)}</div><div class="grow"><div class="t">${ex.name}</div><div class="s">${ex.rxText}</div></div>${statusBtn(done ? 'done' : '', 'rehabToggle', `data-ex="${id}" data-date="${t}"`)}</div>`; }).join('')}
       <div class="li${heat ? ' isdone' : ''}"><div class="thumb ic">${IC.flame}</div><div class="grow"><div class="t">Heat</div><div class="s">15 minutes · <button class="linkbtn" data-act="timer" data-sec="900" data-label="Heat 15 min">Start timer</button></div></div>${statusBtn(heat ? 'done' : '', 'heatToggle', `data-date="${t}"`)}</div></div>
     <p class="small" style="margin:12px 0 0"><b class="acc">Keep discomfort below 4/10 during exercises.</b> Adjust effort or repetitions if necessary. Apply heat at least once daily for 15 minutes.</p>
@@ -4362,6 +4403,18 @@ ACT.msOpen = el => {
   });
 };
 
+/* ---------- opening screen ----------
+   The mark is plain HTML + CSS in the page, so it shows before any of this runs and fades by itself.
+   Here we only hold the first screen's entrance animations until the mark starts to clear, then tidy up. */
+(() => {
+  const s = document.getElementById('splash'); if (!s) return;
+  if (lessMotion()) { s.remove(); return; }
+  document.body.classList.add('splashing');
+  const go = () => document.body.classList.remove('splashing');
+  setTimeout(go, 800);
+  s.addEventListener('animationend', e => { if (e.target === s) { go(); s.remove(); } });
+})();
+
 /* ---------- Dunk Lab: the rim, to scale ----------
    Side view with one scale for everything (2.5 units per inch): the floor, the rim at 120 in, your standing reach,
    your highest measured touch, and the estimated dunk line (rim + your chosen clearance). */
@@ -4464,7 +4517,8 @@ function pOverview() {
   const pAvg = avg(pDays.map(proteinTotal));
   const ws = weekStats(mondayOf(t)), lj = latestJump(), gs = sortedGames(), lg = gs[gs.length - 1];
   const el7 = last7.map(d => S.elbow[d]).filter(x => x && x.daily != null);
-  const tile = (k, label, v, d) => `<button class="stat tile" data-act="pChart" data-k="${k}"><div class="k">${label}<span class="chev">${IC.chev}</span></div><div class="v">${v}</div><div class="d">${d}</div></button>`;
+  const GLOW = { weight: 'green', protein: 'green', week: 'acc', vert: 'acc', elbow: 'blue', games: 'red' };
+  const tile = (k, label, v, d) => `<button class="stat tile lit glow-${GLOW[k]}" data-act="pChart" data-k="${k}"><div class="k">${label}<span class="chev">${IC.chev}</span></div><div class="v">${v}</div><div class="d">${d}</div></button>`;
   let h = `<div class="grid2">
     ${tile('weight', 'Weight', `${lw ? lw.lb : NIL}<small> lb</small>`, `${lw ? `${Math.max(0, r1(lw.lb - goal))} lb to goal (${goal})` : 'Add a weigh-in'}${bar(lw ? (start - lw.lb) / Math.max(0.1, start - goal) : 0, 'green')}`)}
     ${tile('protein', 'Protein, 7-day avg', `${pAvg != null ? Math.round(pAvg) : NIL}<small> g</small>`, `${pDays.length} day${pDays.length === 1 ? '' : 's'} logged · goal ${S.profile.proteinGoal}`)}
@@ -4490,7 +4544,7 @@ ACT.pChart = el => { const c = P_CHART[el.dataset.k]; if (c) openSheet(c[0], c[1
 /* ---------- weight ---------- */
 function pBody() {
   const ws = sortedWeights(), lw = ws[ws.length - 1], start = S.profile.startWeight, goal = S.profile.goalWeight;
-  let h = `<div class="card"><div class="grid3"><div class="stat"><div class="k">Current</div><div class="v">${lw ? lw.lb : NIL}</div></div><div class="stat"><div class="k">Start</div><div class="v">${start}</div></div><div class="stat"><div class="k">Goal</div><div class="v">${goal}</div></div></div>
+  let h = `<div class="card lit glow-green"><div class="grid3"><div class="stat"><div class="k">Current</div><div class="v">${lw ? lw.lb : NIL}</div></div><div class="stat"><div class="k">Start</div><div class="v">${start}</div></div><div class="stat"><div class="k">Goal</div><div class="v">${goal}</div></div></div>
     <div class="grid2" style="margin-top:8px"><div class="stat"><div class="k">Total change</div><div class="v">${lw ? (lw.lb - start > 0 ? '+' : '') + r1(lw.lb - start) : NIL}<small> lb</small></div></div><div class="stat"><div class="k">Remaining</div><div class="v">${lw ? Math.max(0, r1(lw.lb - goal)) : r1(start - goal)}<small> lb</small></div></div></div>
     <div style="margin-top:10px">${bar(lw ? (start - lw.lb) / Math.max(0.1, start - goal) : 0, 'green')}</div>
     <button class="linkbtn" data-act="settings">Change start / goal weight</button></div>`;
@@ -4517,7 +4571,7 @@ function recentFoods() {
 function pFuel() {
   const d = ui.fuelDate, list = S.protein[d] || [], tot = proteinTotal(d), goal = S.profile.proteinGoal;
   let h = `<div class="row between" style="margin-bottom:8px"><button class="iconbtn" data-act="fuelNav" data-d="-1" aria-label="Previous day">${IC.back}</button><b>${d === today() ? 'Today' : fmtDL(d)}</b><button class="iconbtn" data-act="fuelNav" data-d="1" aria-label="Next day" ${d >= today() ? 'disabled style="opacity:.3"' : ''}>${IC.chev}</button></div>`;
-  h += `<div class="card"><div class="row between"><div><div class="big">${tot}<small class="muted" style="font-size:16px"> / ${goal} g</small></div><div class="small muted">${tot >= goal ? 'Target reached ✓' : `${goal - tot} g remaining`}</div></div>${ring(tot / goal, Math.round(tot / goal * 100) + '%')}</div><div style="margin-top:10px">${bar(tot / goal, tot >= goal ? 'green' : '')}</div>
+  h += `<div class="card lit glow-green"><div class="row between"><div><div class="big">${tot}<small class="muted" style="font-size:16px"> / ${goal} g</small></div><div class="small muted">${tot >= goal ? 'Target reached ✓' : `${goal - tot} g remaining`}</div></div>${ring(tot / goal, Math.round(tot / goal * 100) + '%')}</div><div style="margin-top:10px">${bar(tot / goal, tot >= goal ? 'green' : '')}</div>
     <div class="row" style="margin-top:8px"><span class="small muted grow">Daily target</span><input type="number" inputmode="numeric" style="width:96px" value="${goal}" data-chg="proteinGoal"><span class="small muted">g</span></div></div>`;
   h += `<div class="card" id="pForm"><h3>Add food</h3><label class="f">Food (optional)</label><input type="text" name="name" placeholder="e.g. Greek yogurt 1 cup"><div class="grid2"><div><label class="f">Protein (g)</label><input type="number" inputmode="decimal" name="g" placeholder="20"></div><div><label class="f">Meal</label><select name="meal">${['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Pre-game', 'Post-workout'].map(m => `<option>${m}</option>`).join('')}</select></div></div>
     <button class="btn primary block" style="margin-top:10px" data-act="pAdd" data-date="${d}">${IC.plus} Add</button>

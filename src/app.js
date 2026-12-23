@@ -615,7 +615,7 @@ ACT.libCat = el => { ui.libCat = el.dataset.c; render(true, 'fade'); };
 /* ---------- 8-week program & progression ---------- */
 function vProgram() {
   const wk = S.program.week, ph = curPhase();
-  let h = `<div class="card"><div class="row between"><div><div class="muted small" style="font-weight:650">CURRENT PROGRAM WEEK</div><div class="big">Week ${wk}</div><div class="acc" style="font-weight:700">${PROGRAM.PHASES[ph].name}</div></div>${ring(Math.min(wk, 8) / 8, wk <= 8 ? `${wk}/8` : '8+')}</div>
+  let h = `<div class="card lit"><div class="row between"><div><div class="muted small" style="font-weight:650">CURRENT PROGRAM WEEK</div><div class="big">Week ${wk}</div><div class="acc" style="font-weight:700">${PROGRAM.PHASES[ph].name}</div></div>${ring(Math.min(wk, 8) / 8, wk <= 8 ? `${wk}/8` : '8+')}</div>
     <p class="small muted" style="margin-top:8px">The program does <b>not</b> advance automatically. Each week, the progression check looks at completion, soreness, technique, pain and recovery — then you decide.</p>
     <button class="btn primary block" data-act="progCheck">Weekly progression check</button>
     <label class="check" style="margin-top:8px"><input type="checkbox" data-chg="deload" ${S.program.deload ? 'checked' : ''}> Make this a lighter (deload) week</label></div>`;
