@@ -1,7 +1,7 @@
 /* Everyday flows, done the way a person would with taps and typing, then checked against what was saved.
    Run: node tests/flows.test.js */
 const { chromium } = require('playwright');
-const { serve, ok, near, done, PHONE } = require('./lib');
+const { serve, ok, near, done, PHONE, dismissCele } = require('./lib');
 (async () => {
   const srv = await serve(), browser = await chromium.launch();
   const ctx = await browser.newContext(PHONE), page = await ctx.newPage();
@@ -51,12 +51,13 @@ const { serve, ok, near, done, PHONE } = require('./lib');
   await page.evaluate(() => closeSheet()); await sheetGone();
   const quick = await page.$$('#main [data-act="exQuick"]');
   for (let i = 0; i < quick.length; i++) { const q = (await page.$$('#main [data-act="exQuick"]'))[i]; if (!(await q.evaluate(e => e.classList.contains('done')))) await q.click(); }
+  await dismissCele(page);
   const prog = await page.evaluate(d => dayProgress(d), T.thu);
   ok(prog.done === prog.total && prog.total >= 8, 'every exercise ticked', JSON.stringify(prog));
   ok(await page.evaluate(d => sessionDone(d), T.thu), 'ticking the last exercise completes the session by itself');
   await page.click('#main [data-act="sessionToggle"]'); await page.waitForTimeout(200);
   ok(!(await page.evaluate(d => sessionDone(d), T.thu)), 'tapping "Session complete" undoes it');
-  await page.click('#main [data-act="sessionToggle"]'); await page.waitForTimeout(300);
+  await page.click('#main [data-act="sessionToggle"]'); await dismissCele(page);
   ok(await page.evaluate(d => sessionDone(d), T.thu), 'and tapping again marks it complete');
   ok((await page.$$('#main .wd.done')).length >= 1, 'week strip shows the finished day');
   await page.fill('#main textarea', 'Felt <b>strong</b> & fast'); await page.locator('#main textarea').blur(); await page.waitForTimeout(200);
@@ -74,7 +75,7 @@ const { serve, ok, near, done, PHONE } = require('./lib');
   await page.fill('#gForm [name="duration"]', '90'); await page.fill('#gForm [name="points"]', '14');
   for (const n of ['energy', 'first', 'second']) await page.click(`#gForm [name="${n}"] [data-v="4"]`);
   await page.click('#gForm [name="rpe"] [data-v="7"]');
-  await page.click('#sheetBody [data-act="gameSave"]'); await sheetGone();
+  await page.click('#sheetBody [data-act="gameSave"]'); await sheetGone(); await dismissCele(page);
   S = await state();
   ok(S.games.length === 1 && S.games[0].date === T.tue && S.games[0].points === 14 && S.games[0].rpe === 7, 'game saved', JSON.stringify(S.games));
   ok((await page.textContent('#main')).includes('Game logged'), 'game day shows the logged game');

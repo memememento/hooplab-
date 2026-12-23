@@ -1,6 +1,6 @@
 /* HoopLab — core: utilities, storage, photos DB, charts, icons, timer, sheets */
 'use strict';
-const APP_VERSION = '1.11.0';
+const APP_VERSION = '1.12.0';
 const LS_KEY = 'hooplab.v1';
 
 /* ---------- dates & utils ---------- */
@@ -147,6 +147,7 @@ const IC = (() => {
     photo: p('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'),
     note: p('<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/>'),
     edit: p('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+    medal: p('<circle cx="12" cy="14.5" r="5.5"/><path d="M8.5 9.5L6 3h4l2 4 2-4h4l-2.5 6.5"/>'),
     lock: p('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
     calendar: p('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
     heart: p('<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'),
@@ -185,6 +186,7 @@ function openSheet(title, renderFn, opts = {}) {
   $('#sheetBody').scrollTop = 0;
   document.body.style.overflow = 'hidden'; document.body.classList.add('sheet-open');
   if (opts.onMount) opts.onMount($('#sheetBody'));
+  figKick();
 }
 function refreshSheet(keepScroll = true) {
   if (!SHEET) return;
@@ -193,6 +195,7 @@ function refreshSheet(keepScroll = true) {
   b.innerHTML = SHEET.renderFn();
   if (keepScroll) b.scrollTop = st;
   if (SHEET.opts.onMount) SHEET.opts.onMount(b);
+  figKick();
 }
 function closeSheet() {
   if (!SHEET) return;

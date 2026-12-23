@@ -177,8 +177,8 @@ function vDunk() {
   // milestones
   const doneN = MILESTONES.filter(([k]) => S.milestones[k] && S.milestones[k].done).length;
   h += secTitle('Dunk milestones', `<span class="small muted">${doneN}/8</span>`);
-  h += `<div class="card">${bar(doneN / 8)}<div style="margin-top:10px">${MILESTONES.map(([k, t, d, elbow], i) => { const m = S.milestones[k] || {}; return `<div class="ms ${m.done ? 'done' : ''}"><button class="num" data-act="msToggle" data-k="${k}" aria-label="Toggle milestone ${i + 1}">${m.done ? '✓' : i + 1}</button><div class="grow"><div class="t">${t}${elbow ? ` <span class="mslock" title="Needs elbow clearance">${IC.lock}</span>` : ''}</div><div class="small muted">${d}</div>${m.done ? `<div class="row small" style="margin-top:4px"><span class="muted">Completed</span><input type="date" value="${m.date || ''}" data-chg="msDate" data-k="${k}" style="max-width:176px;min-height:34px;padding:4px 8px;font-size:16px"></div>` : ''}</div></div>`; }).join('')}</div>
-    <p class="small" style="margin:12px 0 0;color:var(--red)"><b>Steps 5 to 8 involve gripping.</b> They wait for elbow clearance from your physiotherapist.</p></div>`;
+  h += `<div class="card">${medalGrid()}
+    <p class="small" style="margin:14px 0 0;color:var(--red)"><b>The last four involve gripping.</b> They wait for elbow clearance from your physiotherapist.</p></div>`;
   // progression
   h += secTitle('Your vertical plan');
   h += `<div class="card"><p style="margin-top:0"><b>Squats and jumps together</b>, two days a week.</p>
@@ -226,6 +226,8 @@ ACT.msToggle = async el => {
   const def = MILESTONES.find(x => x[0] === k);
   if (!m.done && def[3] && !await ask('This milestone involves gripping the rim or ball. Only record it if you were cleared by your clinician for that with your right arm (or you used your left hand). Record it?')) return;
   S.milestones[k] = m.done ? { done: false } : { done: true, date: today() };
+  if (SHEET) closeSheet();
+  if (!m.done) { ui.medalPop = k; setTimeout(() => { ui.medalPop = null; }, 0); toast('Medal earned · ' + (MEDAL_SHORT[k] || def[1])); }
   commit();
 };
 CHG.msDate = el => { const m = S.milestones[el.dataset.k]; if (m) { m.date = el.value; save(); } };

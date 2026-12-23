@@ -15,19 +15,19 @@ const PROGRAM = (() => {
 
   const T = {
     mon: {
-      title: 'Complete rest', short: 'Rest', type: 'rest', icon: 'rest',
+      title: 'Complete rest', short: 'Rest', type: 'rest', icon: 'rest', tone: 'rec',
       purpose: ['Recover before Tuesday basketball', 'Avoid unnecessary fatigue'],
       items: () => [i('walk_easy', 1, '10–30 min', 0, { optional: true }), i('hip_mobility', 1, '30–45 s/side', 0, { optional: true }), i('ankle_mobility', 1, '10/side', 0, { optional: true })],
       note: 'No demanding workout and no jumping the day before a game. Everything below is optional.'
     },
     tue: {
-      title: 'Basketball game', short: 'Game', type: 'game', icon: 'ball',
+      title: 'Basketball game', short: 'Game', type: 'game', icon: 'ball', tone: 'game',
       purpose: ['Basketball performance', 'Skill development', 'Game conditioning'],
       items: () => [i('game_warmup', 1, '8–12 min', 0), i('accel_build', 1, '3–4 × 10–15 m @ 60–75%', 60), i('submax_jumps', 1, '3–5 easy jumps (if appropriate)', 30, { optional: true }), i('game', 1, 'Play', 0), i('cooldown_walk', 1, '5 min', 0)],
       note: 'Log your game afterwards — it is the best measure of whether your conditioning is improving.'
     },
     wed: {
-      title: 'Active recovery + aerobic base', short: 'Aerobic', type: 'train', icon: 'bike',
+      title: 'Active recovery + aerobic base', short: 'Aerobic', type: 'train', icon: 'bike', tone: 'rec',
       purpose: ['Improve cardiovascular fitness', 'Recover from basketball', 'Build aerobic capacity'],
       items: p => [
         i('aerobic', 1, ['15–25 min easy', '25–30 min easy', '25–30 min easy', '30 min easy', '30–35 min easy'][p - 1], 0),
@@ -37,7 +37,7 @@ const PROGRAM = (() => {
       note: 'Conversational pace. You should finish feeling better than when you started.'
     },
     thu: {
-      title: 'Vertical day 1: squats + jumps', short: 'Vert 1', type: 'train', icon: 'legs',
+      title: 'Vertical day 1: squats + jumps', short: 'Vert 1', type: 'train', icon: 'legs', tone: 'work',
       purpose: ['Squats paired with jumps (complex training)', 'Build the strength and power behind your vertical', '5 days before the next game: full recovery time'],
       items: p => {
         const A = 'A', B = 'B';
@@ -52,7 +52,7 @@ const PROGRAM = (() => {
       note: 'Pairs: do one set of the lift, rest 2–3 min, then one set of the jumps, rest 2–3 min, and repeat. Every jump at full intent with a quiet, stuck landing. Stop a set if height or landings get worse.'
     },
     fri: {
-      title: 'Upper-body strength + elbow rehab', short: 'Upper + rehab', type: 'train', icon: 'arm',
+      title: 'Upper-body strength + elbow rehab', short: 'Upper + rehab', type: 'train', icon: 'arm', tone: 'work',
       purpose: ['Preserve and develop upper-body muscle', 'Strengthen without aggravating the right elbow'],
       items: p => {
         const s = p >= 2 ? 3 : 2;
@@ -61,7 +61,7 @@ const PROGRAM = (() => {
       note: 'Modify or omit ANY upper-body exercise that provokes elbow symptoms. Prefer comfortable grips and slow, controlled movement.'
     },
     sat: {
-      title: 'Vertical day 2: jumps + conditioning', short: 'Vert 2', type: 'train', icon: 'bolt',
+      title: 'Vertical day 2: jumps + conditioning', short: 'Vert 2', type: 'train', icon: 'bolt', tone: 'work',
       purpose: ['Pure jump training while fresh', 'Short bike intervals afterwards for game stamina', '72 h before Tuesday: legs recover in time'],
       items: p => ({
         1: [i('bike_warmup', 1, '8 min (bike + movement)', 0), i('snap_down', 2, '4', 60), i('pogo', 2, '8 (low)', 75), i('squat_jump', 2, '3 @ ~70%, pause in the dip', 90), i('bike_intervals', 4, '1 min @ RPE 6–7 / 2 min easy', 120), i('cooldown_walk', 1, '5 min easy', 0)],
@@ -73,7 +73,7 @@ const PROGRAM = (() => {
       note: 'Jumps first, while you are fresh, then the bike. Full intent on every jump, full rest between sets. No all-out sprinting.'
     },
     sun: {
-      title: 'Agility + easy aerobic', short: 'Agility', type: 'train', icon: 'feet',
+      title: 'Agility + easy aerobic', short: 'Agility', type: 'train', icon: 'feet', tone: 'work',
       purpose: ['Improve defensive footwork', 'Improve lateral movement', 'Improve balance and coordination'],
       items: p => ({
         1: [i('def_shuffle', 3, '8–10 s each way', 45), i('fwd_back', 3, '8–10 s', 45), i('sl_balance', 2, '20 s/side', 30), i('aerobic', 1, '10–20 min easy', 0)],

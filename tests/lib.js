@@ -18,4 +18,6 @@ function ok(cond, name, extra = '') { if (cond) { pass++; console.log('PASS', na
 function near(a, b, tol, name) { ok(Math.abs(a - b) <= tol, name, `got ${a}, wanted ${b} ± ${tol}`); }
 function done() { console.log(`\n${pass} passed, ${fail} failed`); process.exitCode = fail ? 1 : 0; }
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true };
-module.exports = { ROOT, serve, ok, near, done, PHONE };
+/* the session-complete screen covers the app: wait for it, tap Done, wait until it is gone */
+async function dismissCele(page) { await page.waitForSelector('#cele.on', { timeout: 5000 }); await page.click('#cele [data-act="celeClose"]'); await page.waitForFunction(() => !document.querySelector('#cele')); }
+module.exports = { ROOT, serve, ok, near, done, PHONE, dismissCele };

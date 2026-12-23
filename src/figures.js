@@ -207,5 +207,58 @@ const FIG = (() => {
     return s;
   };
 
-  return { render, H, PW, PH, FLOOR, solve };
+  /* ---------- Moving figure: one panel that glides between the frames ----------
+     Joint angles are blended (so limbs keep their length), then the whole figure is placed by its
+     steadiest joint: planted feet stay planted, a hanging body stays under its hands. */
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const full = p => {
+    const front = !!p.front, leg = k => { const s = p['leg' + k] || [0, 0, 90]; return [s[0], s[1], s[2] ?? (front ? (k === 'N' ? 90 : -90) : 90)]; };
+    return { front, torso: p.torso ?? 180, headA: p.headA ?? p.torso ?? 180, legN: leg('N'), legF: leg('F'), armN: p.armN || [4, 4], armF: p.armF || [4, 4] };
+  };
+  const ANCHORS = ['ankleN', 'ankleF', 'toeN', 'toeF', 'handN', 'handF', 'hip', 'sh', 'head'];
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  function prep(frames) {
+    if (!frames || frames.length < 2 || frames.some(fr => !fr.pose || fr.raw) || frames.some(fr => !!fr.pose.front !== !!frames[0].pose.front)) return null;
+    const n = frames.length, J = frames.map(fr => solve(fr.pose)), P = frames.map(fr => full(fr.pose));
+    let travel = 0;
+    const anchor = J.map((a, i) => {
+      const b = J[(i + 1) % n];
+      Object.keys(a).forEach(k => { travel = Math.max(travel, dist(a[k], b[k])); });
+      return ANCHORS.reduce((best, k) => (dist(a[k], b[k]) < dist(a[best], b[best]) - 0.01 ? k : best), ANCHORS[0]);
+    });
+    return travel < 3 ? null : { frames, n, J, P, anchor };
+  }
+  const mixProp = (a, b, e) => {
+    const o = Object.assign({}, e < 0.5 ? a : b);
+    Object.keys(a).forEach(k => {
+      if (typeof a[k] === 'number' && typeof b[k] === 'number') o[k] = lerp(a[k], b[k], e);
+      else if (Array.isArray(a[k]) && Array.isArray(b[k]) && a[k].length === b[k].length && a[k].every(v => typeof v === 'number')) o[k] = a[k].map((v, i) => lerp(v, b[k][i], e));
+    });
+    return o;
+  };
+  /* pos runs 0..n; each whole step holds a frame, then moves to the next (the last one moves back to the first) */
+  function moveInner(M, pos) {
+    const { frames, n, J, P } = M, HOLD = M.hold ?? 0.34;
+    pos = ((pos % n) + n) % n;
+    const i = Math.floor(pos), j = (i + 1) % n, u = pos - i;
+    const x = u < HOLD ? 0 : (u - HOLD) / (1 - HOLD), e = x * x * (3 - 2 * x);
+    const A = P[i], B = P[j], mixA = (a, b) => a.map((v, k) => lerp(v, b[k], e));
+    const pose = { front: A.front, hip: [0, 0], torso: lerp(A.torso, B.torso, e), headA: lerp(A.headA, B.headA, e), legN: mixA(A.legN, B.legN), legF: mixA(A.legF, B.legF), armN: mixA(A.armN, B.armN), armF: mixA(A.armF, B.armF) };
+    const near = e < 0.5 ? frames[i] : frames[j];
+    pose.face = near.pose.face; pose.farFront = near.pose.farFront;
+    const K = solve(pose), a = M.anchor[i], tx = lerp(J[i][a][0], J[j][a][0], e) - K[a][0], ty = lerp(J[i][a][1], J[j][a][1], e) - K[a][1];
+    for (const k in K) K[k] = [K[k][0] + tx, K[k][1] + ty];
+    const pa = frames[i].props || [], pb = frames[j].props || [];
+    const props = pa.length === pb.length && pa.every((o, k) => o.t === pb[k].t && o.t !== 'text') ? pa.map((o, k) => mixProp(o, pb[k], e)) : (near.props || []);
+    let s = '';
+    if (!near.noFloor) s += `<line x1="3" y1="${FLOOR}" x2="${PW - 3}" y2="${FLOOR}" class="gnd"/>`;
+    props.filter(o => !o.front).forEach(o => (s += PROPS[o.t](K, o)));
+    s += figure(K, pose);
+    props.filter(o => o.front).forEach(o => (s += PROPS[o.t](K, o)));
+    if (near.label) s += `<text x="5" y="11" class="flabel">${(e < 0.5 ? i : j) + 1} · ${near.label}</text>`;
+    return s;
+  }
+  const moving = (M, id, alt) => `<svg viewBox="0 0 ${PW} ${PH}" class="fig figmove" data-ex="${id}" role="img" aria-label="${alt || 'Exercise illustration'}" xmlns="http://www.w3.org/2000/svg">${moveInner(M, 0)}</svg>`;
+
+  return { render, H, PW, PH, FLOOR, solve, prep, moveInner, moving };
 })();

@@ -1,7 +1,7 @@
 /* One check per bug fixed in 1.11.0, so none of them comes back unnoticed.
    Run: node tests/bugs.test.js */
 const { chromium } = require('playwright');
-const { serve, ok, done, PHONE } = require('./lib');
+const { serve, ok, done, PHONE, dismissCele } = require('./lib');
 (async () => {
   const srv = await serve(), browser = await chromium.launch();
   const errors = [];
@@ -53,7 +53,7 @@ const { serve, ok, done, PHONE } = require('./lib');
   await show(page, D.tue);
   await page.click('#main [data-act="gameForm"]');
   await page.click('#gForm [name="energy"] [data-v="4"]'); await page.click('#gForm [name="rpe"] [data-v="7"]');
-  await page.click('#sheetBody [data-act="gameSave"]'); await gone(page);
+  await page.click('#sheetBody [data-act="gameSave"]'); await gone(page); await dismissCele(page);
   await page.click('#main [data-act="exQuick"][data-ex="game"]'); await page.waitForTimeout(250);
   ok(await page.textContent('#sheetTitle') === 'Edit game', 'tapping the game tick opens the saved game, not a blank one');
   await page.click('#sheetBody [data-act="gameSave"]'); await gone(page);
@@ -63,6 +63,7 @@ const { serve, ok, done, PHONE } = require('./lib');
   ok(!moved.thuDone, 'a game on a training day does not mark that day\'s workout complete', JSON.stringify(moved));
   await page.evaluate(D => { const g = S.games[0]; ACT.gameForm({ dataset: { id: g.id } }); document.querySelector('#gForm [name="date"]').value = D.tue; ACT.gameSave(document.querySelector('#sheetBody [data-act="gameSave"]')); }, D);
   ok(await page.evaluate(D => sessionDone(D.tue), D), 'moving it back completes Tuesday again');
+  await dismissCele(page);
   await show(page, D.tue); await page.click('#main [data-act="gameForm"]'); await page.click('#sheetBody [data-act="gameDel"]'); await page.click('#askOk'); await gone(page);
   const del = await page.evaluate(D => ({ n: S.games.length, done: sessionDone(D.tue), tick: itemStatus(D.tue, planFor(D.tue).items.find(i => i.ex === 'game')) }), D);
   ok(del.n === 0 && !del.done && !del.tick, 'deleting the game un-completes Tuesday', JSON.stringify(del));
@@ -99,7 +100,9 @@ const { serve, ok, done, PHONE } = require('./lib');
 
   // 12. small text fields no longer make the iPhone zoom in (needs 16px or more)
   await page.evaluate(() => { S.milestones.standing = { done: true, date: today() }; save(); }); await tab(page, 'dunk');
-  const fs = await page.$eval('#main input[data-chg="msDate"]', e => parseFloat(getComputedStyle(e).fontSize));
+  await page.click('#main .medal[data-k="standing"]');
+  const fs = await page.$eval('#sheetBody input[data-chg="msDate"]', e => parseFloat(getComputedStyle(e).fontSize));
+  await close(page);
   ok(fs >= 16, 'milestone date field is 16px or larger', String(fs));
   const all = await page.evaluate(() => { const bad = []; for (const t of ['today', 'train', 'elbow', 'dunk', 'progress']) { ui.tab = t; render(); document.querySelectorAll('#main input:not([type=range]):not([type=checkbox]):not([type=file]), #main select, #main textarea').forEach(e => { const f = parseFloat(getComputedStyle(e).fontSize); if (f < 16) bad.push(t + ':' + (e.name || e.id || e.type) + ':' + f); }); } return bad; });
   ok(all.length === 0, 'no field on any tab is under 16px', all.join());

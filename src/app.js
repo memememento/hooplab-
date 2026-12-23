@@ -170,7 +170,7 @@ function weekStrip(sel, train) {
   return `<div class="wkstrip${train ? ' train' : ''}" aria-label="Week">${Array.from({ length: 7 }, (_, k) => {
     const d = addDays(mon, k), pl = planFor(d), rest = pl.type === 'rest', done = !rest && sessionDone(d);
     const pop = ui.popDay === d ? ' pop' : '';
-    return `<button class="wd${d === sel ? ' now' : ''}${d === t && d !== sel ? ' tdy' : ''}${done ? ' done' : ''}${rest ? ' rest' : ''}${pop}" ${train ? `data-act="selDay" data-d="${d}"` : `data-act="goto" data-tab="train" data-date="${d}"`} aria-label="${PROGRAM.DAY_NAMES[PROGRAM.DAYS[k]]} ${parseD(d).getDate()}: ${esc(pl.short)}${done ? ', done' : ''}"><span class="l">${'MTWTFSS'[k]}</span><span class="c">${done ? IC.check : IC[pl.icon] || ''}</span>${train ? `<span class="dn">${parseD(d).getDate()}</span>` : ''}</button>`;
+    return `<button class="wd ${toneOf(pl)}${d === sel ? ' now' : ''}${d === t && d !== sel ? ' tdy' : ''}${done ? ' done' : ''}${rest ? ' rest' : ''}${pop}" ${train ? `data-act="selDay" data-d="${d}"` : `data-act="goto" data-tab="train" data-date="${d}"`} aria-label="${PROGRAM.DAY_NAMES[PROGRAM.DAYS[k]]} ${parseD(d).getDate()}: ${esc(pl.short)}${done ? ', done' : ''}"><span class="l">${'MTWTFSS'[k]}</span><span class="c">${done ? IC.check : IC[pl.icon] || ''}</span>${train ? `<span class="dn">${parseD(d).getDate()}</span>` : ''}</button>`;
   }).join('')}</div>`;
 }
 /* three rings, outside to inside: workout, elbow rehab, protein */
@@ -197,7 +197,7 @@ function vToday() {
   let burst = false;
   if (closed && S.profile.ringsDay !== t) { S.profile.ringsDay = t; save(); burst = true; setTimeout(() => toast('All three rings closed today'), 500); }
   const leg = (color, name, val, ok) => `<div class="lg"><i style="background:${color}"></i><span class="n">${name}</span><b class="${ok ? 'ok' : ''}">${val}</b></div>`;
-  h += `<div class="card hero today-hero"><div class="eyebrow acc">${eyebrow}</div><h2>${pl.title}</h2><div class="muted small" style="margin-top:5px">${rest ? 'Recovery before tomorrow\'s game. Gentle mobility or a walk is optional.' : pl.purpose[0]}</div>
+  h += `<div class="card hero today-hero ${toneOf(pl)}">${courtArt()}<div class="eyebrow acc">${eyebrow}</div><h2>${pl.title}</h2><div class="muted small" style="margin-top:5px">${rest ? 'Recovery before tomorrow\'s game. Gentle mobility or a walk is optional.' : pl.purpose[0]}</div>
     <div class="th-mid${closed ? ' closed' : ''}${burst ? ' burst' : ''}">${rings3([{ pct: rest || done ? 1 : prog.pct, color: 'var(--acc)' }, { pct: rc / 4, color: 'var(--acc2)' }, { pct: pt / goal, color: 'var(--green)' }])}
       <div class="lgs">${leg('var(--acc)', 'Workout', wVal, rest || done)}${leg('var(--acc2)', 'Elbow rehab', `${rc}/4`, rc >= 4)}${leg('var(--green)', 'Protein', `${pt}<small>/${goal} g</small>`, pt >= goal)}</div></div>`;
   if (!rest && (lvl === 'yellow' || lvl === 'red')) h += `<p class="small" style="color:var(--${lvl});margin:0 0 2px"><b>${PROGRAM.READY_TEXT[lvl].t}.</b> Adjusted guidance is shown on each exercise.</p>`;
@@ -353,7 +353,7 @@ ACT.selDay = el => { if (el.dataset.d === ui.trainDate) return; ui.dayAnim = el.
 function vDay(date) {
   const pl = planFor(date), lvl = effLevel(date), w = S.workouts[date];
   const dp = dayProgress(date), sd = sessionDone(date);
-  let h = `<div id="dayWrap" class="${ui.dayAnim || ''}"><div class="card hero dayhero"><div class="row between" style="align-items:flex-start;gap:12px"><div class="grow"><div class="eyebrow acc">${fmtDL(date)} · Week ${w && w.week ? w.week : S.program.week}</div><h2>${pl.title}</h2><div class="muted small" style="margin-top:5px">${pl.type === 'rest' ? 'Recovery before tomorrow\'s game.' : pl.purpose[0]}</div></div>${pl.type !== 'rest' ? ring(sd ? 1 : dp.pct, sd ? IC.check : `${dp.done}/${dp.total}`) : ''}</div>
+  let h = `<div id="dayWrap" class="${ui.dayAnim || ''}"><div class="card hero dayhero ${toneOf(pl)}"><div class="row between" style="align-items:flex-start;gap:12px"><div class="grow"><div class="eyebrow acc">${fmtDL(date)} · Week ${w && w.week ? w.week : S.program.week}</div><h2>${pl.title}</h2><div class="muted small" style="margin-top:5px">${pl.type === 'rest' ? 'Recovery before tomorrow\'s game.' : pl.purpose[0]}</div></div>${pl.type !== 'rest' ? ring(sd ? 1 : dp.pct, sd ? IC.check : `${dp.done}/${dp.total}`) : ''}</div>
     <details class="more" style="margin:8px 0 0"><summary>About this session</summary><ul class="bul small muted">${pl.purpose.map(p => `<li>${p}</li>`).join('')}</ul><p class="small">${pl.note}</p></details></div>`;
   if (lvl && pl.type !== 'rest') h += `<div class="ready ${lvl}" style="padding:12px 14px"><div class="lvl">READINESS: ${lvl.toUpperCase()}${S.readiness[date].override ? ' (override)' : ''}</div><div class="small" style="margin-top:3px">${PROGRAM.READY_TEXT[lvl].d}</div></div>`;
   else if (date === today() && pl.type !== 'rest') h += notice('info', `No readiness check-in yet today. <button class="linkbtn" data-act="rdOpen">Check in</button>`);
@@ -394,7 +394,7 @@ function thumb(ex) {
 ACT.sessionToggle = el => {
   const d = el.dataset.date, w = W(d, true); w.completed = !w.completed; w.completedAt = w.completed ? new Date().toISOString() : null;
   if (w.completed) ui.popDay = d;
-  commit(); ui.popDay = null; if (w.completed) toast('Session marked complete');
+  commit(); ui.popDay = null; if (w.completed) celebrate(d, 250);
 };
 CHG.sessNote = el => { W(el.dataset.date, true).notes = el.value; save(); };
 ACT.exQuick = (el, e) => {
@@ -407,8 +407,48 @@ ACT.exQuick = (el, e) => {
 };
 function autoComplete(d) {
   const p = dayProgress(d), w = W(d, true);
-  if (p.total && p.done === p.total && !w.completed) { w.completed = true; w.completedAt = new Date().toISOString(); ui.popDay = d; setTimeout(() => { ui.popDay = null; }, 0); toast('All exercises done. Session complete'); }
+  if (p.total && p.done === p.total && !w.completed) { w.completed = true; w.completedAt = new Date().toISOString(); ui.popDay = d; setTimeout(() => { ui.popDay = null; }, 0); celebrate(d); }
 }
+
+/* ---------- moving exercise figures ----------
+   The figure glides between its frames. Tap it to switch between the moving view and the labelled steps. */
+const FIG_STILL = new Set(['game']);                              // frames are two separate ideas, not one movement
+const FIG_PEDAL = new Set(['aerobic', 'bike_warmup', 'bike_intervals']);
+const FIG_FLOW = new Set(['cooldown_walk', 'walk_easy', 'pogo']); // continuous rhythm, no pause at each end
+const FIGM = {}, FIGRUN = { on: false, last: 0, t0: {} };
+const lessMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function figMotion(id) {
+  if (id in FIGM) return FIGM[id];
+  const ex = EX.byId[id]; let M = null;
+  if (ex && ex.frames && !FIG_STILL.has(id)) {
+    if (FIG_PEDAL.has(id)) {
+      const f0 = ex.frames[0], sw = Object.assign({}, f0, { label: '', pose: Object.assign({}, f0.pose, { legN: f0.pose.legF, legF: f0.pose.legN }) });
+      M = FIG.prep([Object.assign({}, f0, { label: '' }), sw]); if (M) { M.hold = 0; M.ms = 620; }
+    } else {
+      M = FIG.prep(ex.frames);
+      if (M) { M.hold = FIG_FLOW.has(id) ? 0 : 0.34; M.ms = FIG_FLOW.has(id) ? 560 : ex.cat === 'mobility' ? 2300 : 1500; }
+    }
+  }
+  return (FIGM[id] = M);
+}
+function figBlock(ex) {
+  const M = figMotion(ex.id), steps = FIG.render(ex.frames, { alt: ex.name });
+  if (!M) return `<div class="figwrap">${steps}</div>`;
+  const move = ui.figSteps == null ? !lessMotion() : !ui.figSteps;
+  return `<button type="button" class="figwrap tap${move ? ' move' : ''}" data-act="figToggle" aria-label="${move ? 'Show the steps side by side' : 'Play the movement'}">${move ? FIG.moving(M, ex.id, ex.name) : steps}<span class="figtag">${move ? 'Steps' : IC.play + 'Play'}</span></button>`;
+}
+ACT.figToggle = () => { const move = ui.figSteps == null ? !lessMotion() : !ui.figSteps; ui.figSteps = move; refreshSheet(); };
+function figKick() { if (!FIGRUN.on && document.querySelector('svg.figmove')) { FIGRUN.on = true; requestAnimationFrame(figStep); } }
+function figStep(now) {
+  const els = document.querySelectorAll('svg.figmove');
+  if (!els.length || document.hidden) { FIGRUN.on = false; return; }
+  if (now - FIGRUN.last > 30) {
+    FIGRUN.last = now;
+    els.forEach(el => { const id = el.dataset.ex, M = figMotion(id); if (!M) return; if (FIGRUN.t0[id] == null) FIGRUN.t0[id] = now; el.innerHTML = FIG.moveInner(M, (now - FIGRUN.t0[id]) / M.ms); });
+  }
+  requestAnimationFrame(figStep);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) figKick(); });
 
 /* ---------- exercise sheet ---------- */
 ACT.exOpen = el => { ui.editRx = false; ui.skipFor = null; ui.holdText = null; const id = el.dataset.ex, d = el.dataset.date || null; openSheet(EX.byId[id].name, () => exSheetHTML(id, d), { onClose: releaseWake }); if (d) keepAwake(); };
@@ -445,7 +485,7 @@ function exSheetHTML(id, date) {
   } else if (ui.holdText || ex.hold) h += `<div class="card flat tight" style="margin-top:10px"><div class="muted small">How much</div><b>${esc(ui.holdText || ex.hold)}</b></div>`;
   else if (ex.dose) h += skillHead(ex);
   else if (ex.rxText) h += `<div class="card flat tight" style="margin-top:10px"><div class="muted small">Prescription (unchanged from your program)</div><b>${ex.rxText}</b></div>`;
-  h += `<div class="figwrap">${FIG.render(ex.frames, { alt: ex.name })}</div>`;
+  h += figBlock(ex);
   const hasLog = !!(date && it);
   if (hasLog) h += logSection(ex, date, rx, pl) + `<div class="divider"></div>`;
   if (ex.cat === 'skill') h += skillRateHTML(ex) + shotsHTML(ex) + `<div class="divider"></div>`;
@@ -478,7 +518,7 @@ function logSection(ex, date, rx, pl) {
     h += `<div class="setrow small muted" style="margin-top:8px"><span></span><span style="text-align:center">Weight (lb)</span><span style="text-align:center">Reps</span><span></span></div>`;
     for (let i = 0; i < n; i++) {
       const s = (r.sets || [])[i] || {}, p = prev[i] || prev[prev.length - 1] || {};
-      h += `<div class="setrow${s.done ? ' done' : ''}"><span class="n">${i + 1}</span><input type="number" inputmode="decimal" enterkeyhint="done" placeholder="${tgt ?? p.w ?? 'lb'}" value="${s.w ?? ''}" data-chg="setW" data-ex="${id}" data-date="${date}" data-i="${i}"><input type="number" inputmode="numeric" enterkeyhint="done" placeholder="${p.r ?? 'reps'}" value="${s.r ?? ''}" data-chg="setR" data-ex="${id}" data-date="${date}" data-i="${i}">${statusBtn(s.done ? 'done' : '', 'setDone', `data-ex="${id}" data-date="${date}" data-i="${i}" data-rest="${rx.rest}"`)}</div>`;
+      h += `<div class="setrow${s.done ? ' done' : ''}${s.pb && s.done ? ' pb' : ''}${ui.pbFlash === id + '.' + i ? ' flash' : ''}"><span class="n">${s.pb && s.done ? IC.medal : i + 1}</span><input type="number" inputmode="decimal" enterkeyhint="done" placeholder="${tgt ?? p.w ?? 'lb'}" value="${s.w ?? ''}" data-chg="setW" data-ex="${id}" data-date="${date}" data-i="${i}"><input type="number" inputmode="numeric" enterkeyhint="done" placeholder="${p.r ?? 'reps'}" value="${s.r ?? ''}" data-chg="setR" data-ex="${id}" data-date="${date}" data-i="${i}">${statusBtn(s.done ? 'done' : '', 'setDone', `data-ex="${id}" data-date="${date}" data-i="${i}" data-rest="${rx.rest}"`)}</div>`;
     }
     h += `<div class="row"><button class="linkbtn" data-act="addSet" data-ex="${id}" data-date="${date}">+ Add set</button>${prev.length || tgt ? `<span class="small muted">Grey = ${tgt ? 'coach target' : 'last time'}</span>` : ''}</div>`;
   } else if (ex.log === 'cardio' || ex.log === 'intervals') {
@@ -538,6 +578,7 @@ ACT.setDone = el => {
   const row = el.closest('.setrow');
   if (row) { const ins = $$('input', row); if (ins[0] && ins[0].value !== '') s.w = num(ins[0].value); if (ins[1] && ins[1].value !== '') s.r = num(ins[1].value); }
   s.done = !s.done;
+  if (s.done && isPB(d, id, i)) { s.pb = true; ui.pbFlash = `${id}.${i}`; setTimeout(() => { ui.pbFlash = null; }, 0); toast(`Personal best · ${num(s.w)} lb`); } else delete s.pb;
   if (s.done) {
     const pl = planFor(d), it = pl.items.find(x => x.ex === id), rx = rxOf(d, it, pl);
     if (sets.filter(x => x.done).length >= rx.sets) { exRec(d, id).status = 'done'; COACH.onDone(d, id); autoComplete(d); }
@@ -656,11 +697,12 @@ ACT.gameSave = el => {
   const f = $('#gForm');
   const g = { id: el.dataset.id || uid(), date: fval(f, 'date') || today(), duration: num(fval(f, 'duration')), points: num(fval(f, 'points')), energy: num(fval(f, 'energy')), rpe: num(fval(f, 'rpe')), heavy: fval(f, 'heavy') || null, first: num(fval(f, 'first')), second: num(fval(f, 'second')), painAny: fval(f, 'painAny'), pain: fval(f, 'pain'), notes: fval(f, 'notes'), rebounds: num(fval(f, 'rebounds')), assists: num(fval(f, 'assists')), used: Object.fromEntries($$('#gUsed .pick', f).map(b => [b.dataset.k, b.classList.contains('on')])) };
   if (!g.energy || !g.rpe) return toast('Choose energy and RPE');
+  const fresh = planFor(g.date).type === 'game' && !sessionDone(g.date); // first game logged for this game day
   const i = S.games.findIndex(x => x.id === g.id), was = i >= 0 ? S.games[i].date : null;
   if (i >= 0) S.games[i] = g; else S.games.push(g);
   if (was && was !== g.date) gameUnmark(was);
   if (planFor(g.date).type === 'game') { exRec(g.date, 'game', true).status = 'done'; W(g.date, true).completed = true; } // only game day counts the game as the session
-  closeSheet(); commit(); toast('Game saved');
+  closeSheet(); commit(); if (fresh) celebrate(g.date, 380); else toast('Game saved');
   if (g.painAny) setTimeout(() => toast('Pain noted — if it persists or worsens, get it assessed.'), 2600);
 };
 ACT.gameDel = async el => { if (!await ask('Delete this game log?')) return; const g = S.games.find(x => x.id === el.dataset.id); S.games = S.games.filter(x => x.id !== el.dataset.id); if (g) gameUnmark(g.date); closeSheet(); commit(); };

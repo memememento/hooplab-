@@ -1,0 +1,142 @@
+/* The 1.12 visuals: day colours, moving figures, session-complete screen, personal bests, medals.
+   Run: node tests/fx.test.js */
+const { chromium } = require('playwright');
+const { serve, ok, done, PHONE, dismissCele } = require('./lib');
+(async () => {
+  const srv = await serve(), browser = await chromium.launch();
+  const errors = [];
+  const fresh = async (when, opts = {}) => {
+    const ctx = await browser.newContext({ ...PHONE, timezoneId: 'America/Toronto', ...opts }), page = await ctx.newPage();
+    page.on('pageerror', e => errors.push(String(e)));
+    await page.clock.setFixedTime(new Date(when));
+    await page.goto(srv.url); await page.waitForSelector('[data-act="tab"]');
+    return page;
+  };
+  const gone = page => page.waitForFunction(() => !SHEET);
+  const close = async page => { await page.evaluate(() => closeSheet()); await gone(page); };
+  const THU = '2026-12-17T12:00:00-05:00', TUE = '2026-12-15T12:00:00-05:00', MON = '2026-12-14T12:00:00-05:00';
+
+  /* ---- day colours ---- */
+  let page = await fresh(THU);
+  const tones = await page.evaluate(() => PROGRAM.DAYS.map(d => PROGRAM.plan(d, 1).tone).join());
+  ok(tones === 'rec,game,rec,work,work,work,work', 'every day has a colour: recovery, game or work', tones);
+  const strip = await page.$$eval('#main .wkstrip .wd', els => els.map(e => [...e.classList].find(c => c.startsWith('tone-'))).join());
+  ok(strip === 'tone-rec,tone-game,tone-rec,tone-work,tone-work,tone-work,tone-work', 'the week strip carries the day colours', strip);
+  ok(await page.$('#main .today-hero.tone-work > svg.court-art'), 'Thursday: orange Today card with the court drawing');
+  const col = async p => p.$eval('#main .today-hero .eyebrow', e => getComputedStyle(e).color);
+  const cThu = await col(page);
+  await page.context().close();
+  page = await fresh(TUE); ok(await page.$('#main .today-hero.tone-game'), 'Tuesday: game-day colour on the Today card'); const cTue = await col(page); await page.context().close();
+  page = await fresh(MON); ok(await page.$('#main .today-hero.tone-rec'), 'Monday: recovery colour on the Today card'); const cMon = await col(page); await page.context().close();
+  ok(new Set([cThu, cTue, cMon]).size === 3, 'the three day colours are actually different', [cThu, cTue, cMon].join(' | '));
+
+  /* ---- moving figures ---- */
+  page = await fresh(THU);
+  const mv = await page.evaluate(() => {
+    const out = { moving: 0, still: [], bad: [], rehabMoves: [] };
+    EX.list.forEach(ex => {
+      const M = figMotion(ex.id);
+      if (/^(rx_|add_)/.test(ex.id) && M) out.rehabMoves.push(ex.id);
+      if (!M) { out.still.push(ex.id); return; }
+      out.moving++;
+      for (let p = 0; p < M.n; p += 0.07) { const s = FIG.moveInner(M, p); if (/NaN|undefined|Infinity/.test(s)) { out.bad.push(ex.id); break; } }
+      // the first frame of the moving figure is the first labelled step, joint for joint
+      const a = FIG.solve(ex.frames[0].pose), first = FIG.moveInner(M, 0);
+      if (!FIG_PEDAL.has(ex.id) && !first.includes(`cx="${Math.round(a.head[0] * 10) / 10}" cy="${Math.round(a.head[1] * 10) / 10}"`)) out.bad.push(ex.id + ':start');
+    });
+    return out;
+  });
+  ok(mv.moving >= 50 && mv.bad.length === 0, `${mv.moving} exercises move, with valid drawings at every point`, mv.bad.join());
+  ok(mv.rehabMoves.length === 0 && ['rx_flex_iso', 'rx_flex_stretch', 'rx_jems', 'rx_grip'].every(id => mv.still.includes(id)), 'the elbow rehab drawings are left exactly as they were', mv.rehabMoves.join());
+  await page.evaluate(() => { ui.tab = 'train'; ui.trainView = 'week'; ui.trainDate = today(); render(); });
+  await page.click('#main [data-act="exOpen"][data-ex="goblet_squat"]'); await page.waitForSelector('#sheetBody svg.figmove');
+  const f1 = await page.$eval('#sheetBody svg.figmove', e => e.innerHTML); await page.waitForTimeout(900);
+  const f2 = await page.$eval('#sheetBody svg.figmove', e => e.innerHTML);
+  ok(f1 !== f2, 'the figure in the exercise sheet is moving');
+  await page.click('#sheetBody [data-act="figToggle"]');
+  ok(!(await page.$('#sheetBody svg.figmove')) && (await page.textContent('#sheetBody .figtag')).includes('Play') && (await page.$$eval('#sheetBody .figwrap .flabel', e => e.length)) >= 2, 'tapping it shows the labelled steps side by side');
+  await page.click('#sheetBody [data-act="figToggle"]');
+  ok(await page.$('#sheetBody svg.figmove'), 'tapping again plays it');
+  await close(page);
+  await page.evaluate(() => { ui.tab = 'elbow'; render(); });
+  await page.click('#main [data-act="exOpen"][data-ex="rx_flex_iso"]');
+  ok(!(await page.$('#sheetBody svg.figmove')) && !(await page.$('#sheetBody .figtag')) && (await page.textContent('#sheetBody')).includes(await page.evaluate(() => EX.byId.rx_flex_iso.rxText)), 'a prescribed elbow exercise keeps its still drawing and its exact dose');
+  await close(page); await page.context().close();
+  const calm = await fresh(THU, { reducedMotion: 'reduce' });
+  await calm.evaluate(() => { ui.tab = 'train'; ui.trainDate = today(); render(); });
+  await calm.click('#main [data-act="exOpen"][data-ex="goblet_squat"]');
+  ok(!(await calm.$('#sheetBody svg.figmove')) && (await calm.textContent('#sheetBody .figtag')).includes('Play'), 'with Reduce Motion on, figures start still (Play is still offered)');
+  await calm.context().close();
+
+  /* ---- personal best + session-complete screen ---- */
+  page = await fresh(THU);
+  await page.evaluate(() => {
+    const t = today(), prev = addDays(t, -7);
+    W(prev, true).ex.goblet_squat = { sets: [{ w: 35, r: 8, done: true }, { w: 35, r: 8, done: true }], status: 'done' };
+    save(); ui.tab = 'train'; ui.trainView = 'week'; ui.trainDate = t; render();
+  });
+  const setRow = async (i, w, r) => { await page.fill(`#sheetBody .setrow input[data-chg="setW"] >> nth=${i}`, String(w)); await page.fill(`#sheetBody .setrow input[data-chg="setR"] >> nth=${i}`, String(r)); await page.click(`#sheetBody .setrow [data-act="setDone"] >> nth=${i}`); await page.waitForTimeout(150); };
+  await page.click('#main [data-act="exOpen"][data-ex="goblet_squat"]');
+  await setRow(0, 30, 8);
+  ok(!(await page.$('#sheetBody .setrow.pb')), 'a lighter set than last week is not a personal best');
+  await page.click('#sheetBody .setrow [data-act="setDone"] >> nth=0'); await page.waitForTimeout(100);
+  await setRow(0, 45, 8);
+  ok(await page.$('#sheetBody .setrow.pb') && (await page.textContent('#toast')).includes('Personal best'), 'a heavier set than any earlier day is flagged as a personal best');
+  await page.click('#sheetBody .setrow [data-act="setDone"] >> nth=0'); await page.waitForTimeout(100);
+  ok(!(await page.$('#sheetBody .setrow.pb')) && !(await page.evaluate(() => S.workouts[today()].ex.goblet_squat.sets[0].pb)), 'un-ticking the set removes the flag');
+  await setRow(0, 45, 8);
+  await page.evaluate(() => { closeSheet(); TIMER.close(); });
+  await gone(page);
+  const firstEver = await page.evaluate(() => { const t = today(); const r = exRec(t, 'rdl', true); r.sets = [{ w: 40, r: 8 }]; return isPB(t, 'rdl', 0); });
+  ok(firstEver === false, 'the very first time an exercise is logged is not called a personal best');
+  await page.evaluate(() => { delete S.workouts[today()].ex.rdl; save(); render(); });
+  const quick = await page.$$('#main [data-act="exQuick"]');
+  for (let i = 0; i < quick.length; i++) { const q = (await page.$$('#main [data-act="exQuick"]'))[i]; if (!(await q.evaluate(e => e.classList.contains('done')))) await q.click(); }
+  await page.waitForSelector('#cele.on');
+  const total = await page.evaluate(() => dayProgress(today()).total);
+  await page.waitForTimeout(2300);
+  const cele = await page.evaluate(() => ({ text: document.querySelector('#cele').textContent, nums: [...document.querySelectorAll('#cele .cele-stats b')].map(b => b.textContent), labels: [...document.querySelectorAll('#cele .cele-stats span')].map(b => b.textContent), days: document.querySelectorAll('#cele .wkstrip .wd').length, tone: document.querySelector('#cele').className, wide: document.documentElement.scrollWidth > innerWidth }));
+  ok(cele.text.includes('Session complete') && cele.days === 7 && cele.tone.includes('tone-work'), 'ticking the last exercise opens the session-complete screen', cele.text.slice(0, 80));
+  ok(cele.labels[0] === 'Exercises' && cele.nums[0] === String(total) && cele.labels.includes('Personal best') && cele.text.includes('Goblet squat · 45 lb'), 'it counts up to the real numbers and names the personal best', JSON.stringify([cele.nums, cele.labels]));
+  ok(cele.text.includes('1 of 6 sessions done this week') && !cele.wide, 'it shows where the week stands and fits the screen');
+  await page.click('#cele [data-act="celeClose"]'); await page.waitForFunction(() => !document.querySelector('#cele'));
+  ok(await page.evaluate(() => sessionDone(today()) && !document.body.classList.contains('cele-open')), 'Done closes it and the session stays complete');
+  await page.evaluate(() => { render(); }); await page.waitForTimeout(700);
+  ok(!(await page.$('#cele')), 'it does not come back on its own');
+  await page.context().close();
+  // small phone
+  const small = await fresh(THU, { viewport: { width: 320, height: 568 } });
+  await small.evaluate(() => { const t = today(); planFor(t).items.forEach(it => { if (it.ex !== 'REHAB') exRec(t, it.ex, true).status = 'done'; }); PRESCRIBED.forEach(id => { S.rehab[t] = S.rehab[t] || {}; S.rehab[t][id] = true; }); autoComplete(t); commit(); });
+  await small.waitForSelector('#cele.on'); await small.waitForTimeout(400);
+  const fit = await small.evaluate(() => { const c = document.querySelector('#cele'), b = c.querySelector('button').getBoundingClientRect(); c.scrollTop = c.scrollHeight; const b2 = c.querySelector('button').getBoundingClientRect(); return { wide: c.scrollWidth > c.clientWidth + 1, reach: b.bottom <= innerHeight || b2.bottom <= innerHeight + 1 }; });
+  ok(!fit.wide && fit.reach, 'on a small phone the screen fits and the Done button can be reached', JSON.stringify(fit));
+  await small.context().close();
+  // game day
+  const game = await fresh('2026-12-15T21:00:00-05:00');
+  await game.evaluate(() => { ui.tab = 'train'; ui.trainDate = today(); render(); ACT.gameForm({ dataset: { date: today() } }); });
+  await game.fill('#gForm [name="points"]', '14'); await game.click('#gForm [name="energy"] [data-v="4"]'); await game.click('#gForm [name="rpe"] [data-v="7"]');
+  await game.click('#sheetBody [data-act="gameSave"]'); await game.waitForSelector('#cele.on'); await game.waitForTimeout(2200);
+  const gt = await game.evaluate(() => ({ t: document.querySelector('#cele').textContent, n: [...document.querySelectorAll('#cele .cele-stats b')].map(b => b.textContent).join(), tone: document.querySelector('#cele').className }));
+  ok(gt.t.includes('Game logged') && gt.n === '14,4,7' && gt.tone.includes('tone-game'), 'logging the game on game day shows the game version', JSON.stringify(gt).slice(0, 160));
+  await dismissCele(game); await game.context().close();
+
+  /* ---- medals ---- */
+  page = await fresh(THU);
+  await page.evaluate(() => { ui.tab = 'dunk'; render(); });
+  const med = await page.evaluate(() => ({ n: document.querySelectorAll('#main .medal').length, locks: document.querySelectorAll('#main .medal .mlock').length, done: document.querySelectorAll('#main .medal.done').length, note: document.querySelector('#main').textContent.includes('They wait for elbow clearance from your physiotherapist.') }));
+  ok(med.n === 8 && med.locks === 4 && med.done === 0 && med.note, 'eight medals, none earned, the four gripping ones marked as waiting for clearance', JSON.stringify(med));
+  await page.click('#main .medal[data-k="touch"]'); await page.click('#sheetBody [data-act="msToggle"]'); await gone(page);
+  ok(await page.evaluate(() => S.milestones.touch.done && S.milestones.touch.date === today() && document.querySelector('#main .medal[data-k="touch"]').classList.contains('done') && !!document.querySelector('#main .medal[data-k="touch"] .medal-svg.silver')), 'marking a milestone lights up its medal and saves today\'s date');
+  await page.click('#main .medal[data-k="grab"]');
+  ok((await page.textContent('#sheetBody')).includes('elbow clearance from your physiotherapist'), 'a gripping milestone warns about elbow clearance');
+  await page.click('#sheetBody [data-act="msToggle"]'); await page.waitForSelector('#ask:not(.hidden)'); await page.click('#askCancel'); await page.waitForTimeout(150);
+  ok(!(await page.evaluate(() => (S.milestones.grab || {}).done)), 'and still asks before recording it; cancelling records nothing');
+  await close(page);
+  await page.click('#main .medal[data-k="touch"]'); await page.click('#sheetBody [data-act="msToggle"]'); await gone(page);
+  ok(!(await page.evaluate(() => S.milestones.touch.done)) && !(await page.$('#main .medal.done')), 'a medal can be removed again');
+  const over = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+  ok(!over, 'the medal grid fits the screen');
+
+  ok(errors.length === 0, 'no page errors', errors.join(' | '));
+  await browser.close(); await srv.close(); done();
+})().catch(e => { console.error(e); process.exit(1); });
