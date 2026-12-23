@@ -114,7 +114,10 @@ def build():
     os.makedirs(os.path.join(ROOT, 'out'), exist_ok=True)
     head_start, head_end = tpl.index('<style>'), tpl.index('</head>')
     body = tpl[tpl.index('<body>') + 6: tpl.index('</body>')]
-    write('<title>HoopLab</title>\n' + tpl[head_start:head_end] + body, ROOT, 'out', 'HoopLab-artifact.html')
+    search = ('<meta name="claude:search" content="A mobile-first basketball training app. Follow a weekly workout plan, '
+              'log sets, jumps, games, weight and protein, tick off rehab exercises and see progress charts. '
+              'Dark card-based phone layout with a bottom tab bar. Also a workout tracker or fitness log.">\n')
+    write('<title>HoopLab</title>\n' + search + tpl[head_start:head_end] + body, ROOT, 'out', 'HoopLab-artifact.html')
     write(read(SRC, 'sw.js').replace('__VERSION__', VERSION), DIST, 'sw.js')
     shutil.copy(os.path.join(SRC, 'manifest.webmanifest'), os.path.join(DIST, 'manifest.webmanifest'))
     write('', DIST, '.nojekyll')
