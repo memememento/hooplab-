@@ -149,7 +149,7 @@ function vDunk() {
     const t = c.aTouch != null ? c.aTouch : c.sTouch, gap = RIM - t, hitT = gap <= 0, dGap = RIM + clr - t;
     h += `<div class="eyebrow acc">Rim touch${c.aTouch == null ? ' · standing jump' : ''}</div><div class="big" style="margin-top:4px">${hitT ? 'Rim reached' : `${r1(gap)} in <small style="font-size:17px;font-weight:650;color:var(--muted);letter-spacing:0">to go</small>`}</div>
       ${rimGraphic(c, clr)}
-      <p class="small muted" style="margin:6px 0 0">Drawn to scale. ${dGap > 0 ? `The dunk line is a rough estimate (rim + ${clr} in): <b style="color:var(--text)">${r1(dGap)} in</b> above your best touch.` : `Your best touch is above the estimated dunk line (rim + ${clr} in).`}${c.aTouch == null ? ' Add a run-up jump test to see your approach touch.' : ''}</p>`;
+      <p class="small muted" style="margin:6px 0 0">Drawn to scale. ${dGap > 0 ? `The dunk line is a rough estimate (rim + ${clr} in): <b style="color:var(--text)">${r1(dGap)} in</b> above your best touch.` : `Your best touch is above the estimated dunk line (rim + ${clr} in).`}${c.aTouch == null ? ' Add a run-up jump test to see your approach touch.' : ''}${(p => p.length ? ` The faint lines are your earlier jump tests: <b style="color:var(--text)">${t - p[0].v >= 0 ? '+' : '−'}${r1(Math.abs(t - p[0].v))} in</b> since ${fmtD(p[0].date)}. Tap a dot in the close-up for its date.` : '')(t > c.reach + 0.5 ? rimPast(c) : [])}</p>`;
     if (hitT) h += `<p class="small" style="color:var(--green);margin:10px 0 0"><b>Theoretical rim-touch threshold reached</b> (touch ≥ 120 in). Touching the rim is still not the same as dunking.</p>`;
   }
   h += `</div>`;

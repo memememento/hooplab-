@@ -84,7 +84,7 @@ ACT.celeClose = () => { const el = $('#cele'); if (!el) return; el.classList.rem
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#cele')) ACT.celeClose(); });
 
 /* ---------- dunk milestone medals ---------- */
-const MEDAL_TIER = ['bronze', 'bronze', 'silver', 'silver', 'gold', 'gold', 'gold', 'legend'];
+const MEDAL_TIER = ['bronze', 'bronze', 'silver', 'silver', 'gold', 'gold', 'gold', 'elite'];
 const MEDAL_SHORT = { standing: 'Standing vert', approach: 'Approach vert', touch: 'Touch rim', touch_consistent: 'Touch 3 of 5', grab: 'Grab rim', tennis: 'Tennis ball', mini: 'Mini ball', regulation: 'Dunk' };
 const MEDAL_RIM = '<path d="M20 41h24"/><path class="thin" d="M22.5 41l3 8h13l3-8"/>';
 const MEDAL_GLYPH = {
@@ -122,6 +122,13 @@ ACT.msOpen = el => {
 /* ---------- Dunk Lab: the rim, to scale ----------
    Side view with one scale for everything (2.5 units per inch): the floor, the rim at 120 in, your standing reach,
    your highest measured touch, and the estimated dunk line (rim + your chosen clearance). */
+/* earlier jump tests of the same kind as the headline touch (run-up if there is one), oldest first, without the current one */
+function rimPast(c) {
+  if (c.reach == null) return [];
+  const k = c.aTouch != null ? 'approach' : 'standing';
+  return sortedJumps().filter(j => j[k] != null && Number.isFinite(j[k])).slice(0, -1).map(j => ({ date: j.date, val: j[k], v: c.reach + j[k], kind: k }));
+}
+ACT.rimPast = el => toast(`${el.dataset.d ? fmtD(el.dataset.d) : 'Latest'}: touch ${el.dataset.v}″ (${el.dataset.val} in ${el.dataset.k === 'approach' ? 'with run-up' : 'standing'})`);
 function rimGraphic(c, clr) {
   const W = 340, H = 366, FLOOR = 350, PX = 2.5, TOPV = 136, y = v => FLOOR - Math.min(v, TOPV) * PX, f = n => Math.round(n * 10) / 10;
   const known = c.reach != null, reach = known ? clamp(c.reach, 48, 118) : 96;
@@ -135,6 +142,7 @@ function rimGraphic(c, clr) {
   const es = ext(STANDP), ej = ext(JUMPP), k = reach * PX / (es.bot - es.top);
   const place = (p, e, cx, handY) => `<g transform="translate(${f(cx)},${f(handY - e.top * k)}) scale(${f(k * 100) / 100})">${FIG.draw(p)}</g>`;
   const jumping = known && touch != null && touch > reach + 0.5;
+  const jumpingPast = () => (jumping ? rimPast(c).slice(-8) : []);
   let s = `<svg class="fig rimfig" viewBox="0 0 ${W} ${H}" role="img" aria-label="Side view to scale: rim at 120 inches${known ? `, standing reach ${r1(c.reach)} inches` : ''}${touch != null ? `, highest touch ${r1(touch)} inches` : ''}">`;
   // gap bands
   const X0 = 104, X1 = 262;
@@ -143,6 +151,9 @@ function rimGraphic(c, clr) {
     else if (best > RIM) s += `<rect class="over" x="${X0}" y="${f(y(best))}" width="${X1 - X0}" height="${f(y(RIM) - y(best))}"/>`;
     if (best < dunk) s += `<rect class="gap2" x="${X0}" y="${f(y(dunk))}" width="${X1 - X0}" height="${f(y(Math.max(best, RIM)) - y(dunk))}"/>`;
   }
+  // earlier jump tests: one faint line each, brighter the more recent
+  const past = jumpingPast(), PN = past.length;
+  past.forEach((o, i) => { s += `<line class="pastl" x1="${X0}" y1="${f(y(o.v))}" x2="${X1}" y2="${f(y(o.v))}" style="--o:${f(0.16 + 0.34 * (i + 1) / PN)};--i:${i}"/>`; });
   // floor, stanchion, backboard, rim and net
   const yr = y(RIM);
   s += `<line class="floor" x1="${X0 - 6}" y1="${FLOOR}" x2="${W - 4}" y2="${FLOOR}"/>`;
@@ -172,5 +183,17 @@ function rimGraphic(c, clr) {
   // you: standing with one arm up, and (once a jump is measured) at the top of your jump
   s += `<g class="you${jumping ? ' dim' : ''}${known ? '' : ' unknown'}">${place(STANDP, es, 134, y(reach))}</g>`;
   if (jumping) s += `<g class="jumper" style="--lift:${f((Math.min(touch, TOPV) - reach) * PX)}px">${place(JUMPP, ej, 188, y(touch))}</g>`;
+  // ...and a magnified close-up of the climb beside the hoop: every test as a dot, the rim as the line to reach
+  if (PN) {
+    const bx = 224, bw = 82, by = 152, bh = 150, it = by + 26, ib = by + bh - 22;
+    const pts = past.concat([{ date: c.lj && c.lj.date, v: touch, val: touch - reach, kind: past[0].kind, now: true }]);
+    const lo = Math.min(...pts.map(o => o.v), RIM) - 0.5, hi = Math.max(...pts.map(o => o.v), RIM) + 0.5, zy = v => ib - (v - lo) / (hi - lo) * (ib - it);
+    const zx = i => bx + 12 + i * (bw - 24) / (pts.length - 1), P = pts.map((o, i) => [zx(i), zy(o.v)]);
+    s += `<g class="zoom"><rect class="zbox" x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="12"/><text class="zt" x="${bx + 10}" y="${by + 16}">Your climb</text>`;
+    s += `<line class="zrim" x1="${bx + 8}" y1="${f(zy(RIM))}" x2="${bx + bw - 8}" y2="${f(zy(RIM))}"/>`;
+    s += `<path class="zp" pathLength="1" d="${smoothPath(P)}"/>`;
+    pts.forEach((o, i) => { s += `<g class="zd${o.now ? ' now' : ''}" data-act="rimPast" data-d="${o.date || ''}" data-v="${r1(o.v)}" data-val="${r1(o.val)}" data-k="${o.kind}" style="--i:${i}"><circle class="hit" cx="${f(P[i][0])}" cy="${f(P[i][1])}" r="11"/><circle class="dot" cx="${f(P[i][0])}" cy="${f(P[i][1])}" r="${o.now ? 4.2 : 2.8}"/></g>`; });
+    s += `<text class="zl" x="${bx + 10}" y="${by + bh - 8}">${fmtD(past[0].date)}</text><text class="zl" x="${bx + bw - 10}" y="${by + bh - 8}" text-anchor="end">Now</text></g>`;
+  }
   return s + '</svg>';
 }

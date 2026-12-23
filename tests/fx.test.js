@@ -143,7 +143,7 @@ const { serve, ok, done, PHONE, dismissCele } = require('./lib');
     return page.evaluate(([reach, jumps]) => {
       S.profile.standingReach = reach; S.jumps = jumps.map((j, i) => Object.assign({ id: 'j' + i, date: today(), reach, notes: '' }, j)); save(); ui.tab = 'dunk'; render(true, false);
       const g = document.querySelector('#main svg.rimfig'), yOf = c => { const e = g.querySelector('line.ln.' + c); return e ? +e.getAttribute('y1') : null; }, top = sel => { const e = g.querySelector(sel); return e ? e.getBBox().y : null; };
-      const ly = [...g.querySelectorAll('text:not(.tapet):not(.spant)')].map(t => +t.getAttribute('y')).sort((a, b) => a - b);
+      const ly = [...g.querySelectorAll('text:not(.tapet):not(.spant):not(.zt):not(.zl)')].map(t => +t.getAttribute('y')).sort((a, b) => a - b);
       return { html: g.outerHTML, text: g.textContent, hoop: +g.querySelector('.hoop').getAttribute('y1'), reach: yOf('reach'), touch: yOf('touch'), stand: yOf('stand'), dunk: yOf('dunk'), you: top('.you'), jumper: top('.jumper'), gap: g.querySelector('rect.gap') ? +g.querySelector('rect.gap').getAttribute('height') : null, over: !!g.querySelector('rect.over'),
         minLabelGap: Math.min(...ly.slice(1).map((v, i) => v - ly[i])), head: document.querySelector('#main .card.hero').textContent, wide: document.documentElement.scrollWidth > innerWidth };
     }, [reach, jumps]);
@@ -163,6 +163,43 @@ const { serve, ok, done, PHONE, dismissCele } = require('./lib');
   r = await rim(96, [{ standing: 17, approach: 20.5 }], 320);
   ok(!r.wide && r.minLabelGap >= 15, 'the picture fits a small phone');
   await page.setViewportSize({ width: 390, height: 844 });
+
+  /* ---- earlier jump tests on the rim picture ---- */
+  const hist = async list => page.evaluate(list => {
+    S.profile.standingReach = 96; S.jumps = list.map(([ago, standing, approach], i) => ({ id: 'h' + i, date: addDays(today(), -ago), reach: 96, standing, approach, notes: '' })); save(); ui.tab = 'dunk'; render(true, false);
+    const g = document.querySelector('#main svg.rimfig'), dots = [...g.querySelectorAll('.zd')];
+    return { lines: [...g.querySelectorAll('.pastl')].map(l => +l.getAttribute('y1')), dots: dots.length, now: g.querySelectorAll('.zd.now').length, vals: dots.map(d => d.dataset.v), zoom: !!g.querySelector('.zoom'),
+      cy: dots.map(d => +d.querySelector('.dot').getAttribute('cy')), rimY: g.querySelector('.zrim') ? +g.querySelector('.zrim').getAttribute('y1') : null, head: document.querySelector('#main .card.hero').textContent, bad: /NaN|undefined|Infinity/.test(g.outerHTML), wide: document.documentElement.scrollWidth > innerWidth };
+  }, list);
+  let hi = await hist([[150, 14, 15.5], [118, 14.5, 17], [90, 15.5, 18], [62, 16, 19.5], [34, 16.5, 20], [3, 17, 21.5]]);
+  ok(hi.lines.length === 5 && near(hi.lines[0], 350 - 111.5 * 2.5) && near(hi.lines[4], 350 - 116 * 2.5), 'each earlier jump test is a faint line at its own height, to scale', JSON.stringify(hi.lines));
+  ok(hi.zoom && hi.dots === 6 && hi.now === 1 && hi.vals.join() === '111.5,113,114,115.5,116,117.5' && hi.cy.every((v, i) => !i || v < hi.cy[i - 1]) && hi.rimY < hi.cy[5] && !hi.bad, 'the close-up shows every test climbing toward the rim line', JSON.stringify([hi.vals, hi.cy, hi.rimY]));
+  ok(hi.head.includes('+6 in') && hi.head.includes('earlier jump tests') && !hi.wide, 'the caption says how far the touch has come since the first test');
+  await page.clock.runFor(400); // the test clock is frozen: let the closed medal sheet finish hiding
+  const spot = await page.evaluate(() => { window.scrollTo(0, 0); const r = document.querySelector('#main svg.rimfig .zd .dot').getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, e = document.elementFromPoint(x, y); return { x, y, on: !!(e && e.closest('.zd')), what: e ? e.tagName + '#' + e.id + '.' + (e.getAttribute('class') || '') + ' body:' + document.body.className : 'none' }; });
+  ok(spot.on, 'the history dots are on top and can be tapped', spot.what + ' @' + Math.round(spot.x) + ',' + Math.round(spot.y));
+  await page.mouse.click(spot.x, spot.y);
+  ok(/touch 111\.5″ \(15\.5 in with run-up\)/.test(await page.textContent('#toast')), 'tapping a dot shows that test\'s date and height', await page.textContent('#toast'));
+  hi = await hist([[40, 20, 26], [3, 19, 24]]);
+  ok(hi.dots === 2 && hi.head.includes('−2 in') && hi.rimY > hi.cy[0] && !hi.bad, 'a lower latest test is shown honestly as a drop', hi.head.slice(0, 200));
+  hi = await hist([[3, 17, 21.5]]);
+  ok(!hi.zoom && hi.lines.length === 0 && !hi.head.includes('earlier jump tests'), 'with a single test there is no history to show');
+  hi = await hist([[90, 15, null], [40, 16, null], [3, 17, null]]);
+  ok(hi.dots === 3 && hi.vals.join() === '111,112,113', 'standing-only tests build the same history');
+
+  /* ---- charts ---- */
+  const ch = await page.evaluate(() => {
+    const t = today(); S.jumps = [[60, 17, 20], [30, 18, 22], [2, 19, 24.5]].map(([ago, standing, approach], i) => ({ id: 'c' + i, date: addDays(t, -ago), reach: 96, standing, approach, notes: '' }));
+    for (let i = 0; i < 5; i++) S.protein[addDays(t, -i)] = [{ id: 'p' + i, g: 100 + i * 20, name: '' }];
+    save(); ui.tab = 'dunk'; render(true, false);
+    const c = document.querySelector('#main svg.chart'), tags = [...c.querySelectorAll('.tag text')].map(x => x.textContent), bb = [...c.querySelectorAll('.tag rect')].map(r => [+r.getAttribute('x'), +r.getAttribute('y'), +r.getAttribute('width')]);
+    const fill = c.querySelector('.area').getAttribute('fill'), one = lineChart({ series: [{ name: 'a', color: 'red', pts: [{ x: t, y: 5 }] }] });
+    const bars = barChart({ bars: [{ label: 'a', v: 0 }, { label: 'b', v: 5 }, { label: 'c', v: 10 }] });
+    return { tags, bb, grad: !!c.querySelector('defs ' + fill.slice(4, -1)), lines: c.querySelectorAll('.ln.draw').length, halo: c.querySelectorAll('.halo').length, d: c.querySelector('.ln').getAttribute('d'), one: /NaN|undefined/.test(one) || !one.includes('class="tag"'), cbar: (bars.match(/class="cbar/g) || []).length, track: (bars.match(/class="track"/g) || []).length, nowBar: bars.includes('cbar now') };
+  });
+  ok(ch.tags.sort().join() === '19,24.5' && ch.bb.every(([x, y, w]) => x >= 34 && x + w <= 340 && y >= 0) && Math.abs(ch.bb[0][1] - ch.bb[1][1]) >= 17, 'each line ends in a tag with its latest value, inside the chart and not overlapping', JSON.stringify([ch.tags, ch.bb]));
+  ok(ch.grad && ch.lines === 2 && ch.halo === 1 && ch.d.includes('C') && !ch.one, 'lines are smooth, the main one has a soft fill, and a single reading still draws');
+  ok(ch.cbar === 2 && ch.track === 3 && ch.nowBar, 'bar charts keep a track for every day and highlight the latest bar');
 
   ok(errors.length === 0, 'no page errors', errors.join(' | '));
   await browser.close(); await srv.close(); done();

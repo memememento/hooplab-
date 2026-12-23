@@ -326,10 +326,17 @@ ol.steps li,ul.bul li{margin:6px 0}
 /* charts */
 .chart{width:100%;height:auto;display:block}
 .chart .ax{stroke:var(--border);stroke-width:1}
-.chart .gl{stroke:var(--surface3);stroke-width:1;stroke-dasharray:2 4}
-.chart .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
-.chart .area{stroke:none;opacity:.14}
-.chart .pt{stroke:var(--surface);stroke-width:2}
+.chart .gl{stroke:color-mix(in srgb,var(--text) 9%,transparent);stroke-width:1}
+.chart .ln{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.chart .area{stroke:none}
+.chart .pt{stroke:var(--surface);stroke-width:1.6}
+.chart .pt.now{stroke-width:2.4}
+.chart .halo{opacity:0;transform-box:fill-box;transform-origin:center;animation:chartHalo 2.6s ease-out 1.2s infinite}
+.chart .tag text{fill:#fff;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.chart .track{fill:color-mix(in srgb,var(--text) 6%,transparent)}
+.chart .cbar{opacity:.72}
+.chart .cbar.now{opacity:1}
+.chart text.nowl{fill:var(--text);font-weight:700}
 .chart text{font-size:10.5px;fill:var(--muted)}
 .chart .goal{stroke:var(--green);stroke-dasharray:5 4;stroke-width:1.5}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
@@ -672,7 +679,7 @@ body.cele-open .toast{opacity:0}
 .medal-svg.bronze{--m:#b0683c;--g:#2e1608}
 .medal-svg.silver{--m:#b4bcc8;--g:#232830}
 .medal-svg.gold{--m:#f5b82e;--g:#4a3000}
-.medal-svg.legend{--m:var(--acc);--g:#fff}
+.medal-svg.elite{--m:var(--acc);--g:#fff}
 .medal-svg:not(.locked){filter:drop-shadow(0 4px 9px color-mix(in srgb,var(--m) 42%,transparent))}
 :root[data-theme="light"] .medal-svg.locked{--m:#d9d9de;--g:#a3a3a8}
 .medal.pop .medal-svg{animation:medalFlip .95s var(--ease) both}
@@ -708,10 +715,33 @@ body.cele-open .toast{opacity:0}
 .rimfig .span.ok{stroke:var(--green)}.rimfig text.spant.ok{fill:var(--green)}
 .rimfig .tape{fill:none;stroke:var(--eq2);stroke-width:1;stroke-linecap:round;opacity:.8}
 .rimfig text.tapet{fill:var(--faint);font-size:9.5px;font-weight:650}
+.rimfig .pastl{stroke:var(--text);stroke-width:1;opacity:var(--o)}
+.rimfig .zbox{fill:color-mix(in srgb,var(--surface) 70%,transparent);stroke:color-mix(in srgb,var(--text) 12%,transparent);stroke-width:1}
+.rimfig text.zt{fill:var(--muted);font-size:9.5px;font-weight:700;letter-spacing:.02em}
+.rimfig text.zl{fill:var(--faint);font-size:8.5px;font-weight:650}
+.rimfig .zrim{stroke:var(--acc);stroke-width:3;stroke-linecap:round}
+.rimfig .zp{fill:none;stroke:var(--text);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.rimfig .zd{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rimfig .zd .hit{fill:transparent;stroke:none}
+.rimfig .zd .dot{fill:var(--muted);stroke:var(--surface);stroke-width:1.2}
+.rimfig .zd.now .dot{fill:var(--text);stroke-width:1.6}
 .rimfig .you.dim{opacity:.3}
 .rimfig .you.unknown{opacity:.45}
 .rimfig .eye{fill:var(--surface)}
 main.enter .rimfig .jumper{animation:rimJump 1s var(--ease) .3s both}
 main.enter .rimfig .gap,main.enter .rimfig .over,main.enter .rimfig .span,main.enter .rimfig .spant{animation:fadeIn .5s ease 1s both}
+main.enter .rimfig .pastl{animation:fadeIn .35s ease calc(.25s + var(--i) * 90ms) both}
+main.enter .rimfig .zp{stroke-dasharray:1;animation:chartDraw .9s cubic-bezier(.5,0,.2,1) .35s both}
+main.enter .rimfig .zd{animation:fadeIn .3s ease calc(.4s + var(--i) * 110ms) both}
 @keyframes rimJump{from{transform:translateY(var(--lift))}to{transform:none}}
-@media (prefers-reduced-motion:reduce){main.enter .rimfig .jumper,main.enter .rimfig .gap,main.enter .rimfig .over,main.enter .rimfig .span,main.enter .rimfig .spant{animation:none}}
+@media (prefers-reduced-motion:reduce){main.enter .rimfig .zp{stroke-dasharray:none}main.enter .rimfig .pastl,main.enter .rimfig .zd,main.enter .rimfig .zp,main.enter .rimfig .jumper,main.enter .rimfig .gap,main.enter .rimfig .over,main.enter .rimfig .span,main.enter .rimfig .spant{animation:none}}
+
+/* ---- v1.14: charts draw themselves in when a screen opens ---- */
+@keyframes chartHalo{0%{transform:scale(1);opacity:.34}70%,100%{transform:scale(2.5);opacity:0}}
+@keyframes chartDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes chartBar{from{transform:scaleY(0)}to{transform:none}}
+main.enter .chart .ln.draw,main.fade .chart .ln.draw{stroke-dasharray:1;animation:chartDraw 1s cubic-bezier(.5,0,.2,1) .15s both}
+main.enter .chart .area,main.fade .chart .area{animation:fadeIn .7s ease .75s both}
+main.enter .chart .pt,main.fade .chart .pt,main.enter .chart .tag,main.fade .chart .tag{animation:fadeIn .4s ease .95s both}
+main.enter .chart .cbar,main.fade .chart .cbar{transform-box:fill-box;transform-origin:50% 100%;animation:chartBar .6s var(--ease) calc(.08s + var(--i) * 28ms) both}
+@media (prefers-reduced-motion:reduce){.chart .halo{animation:none;opacity:0}main.enter .chart .ln.draw,main.fade .chart .ln.draw{stroke-dasharray:none;animation:none}main.enter .chart .area,main.fade .chart .area,main.enter .chart .pt,main.fade .chart .pt,main.enter .chart .tag,main.fade .chart .tag,main.enter .chart .cbar,main.fade .chart .cbar{animation:none}}

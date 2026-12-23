@@ -1,6 +1,6 @@
 /* HoopLab — core: utilities, storage, photos DB, charts, icons, timer, sheets */
 'use strict';
-const APP_VERSION = '1.13.0';
+const APP_VERSION = '1.14.0';
 const LS_KEY = 'hooplab.v1';
 
 /* ---------- dates & utils ---------- */
@@ -280,11 +280,25 @@ function niceTicks(lo, hi, n = 3) {
   for (let v = Math.floor(lo / step + 1e-9) * step; v < hi + step - step * 1e-6; v += step) t.push(+v.toFixed(6));
   return t;
 }
+/* a smooth line through the points that never overshoots them (monotone cubic) */
+function smoothPath(P) {
+  const n = P.length, pt = p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+  const dx = [], m = [];
+  for (let i = 0; i < n - 1; i++) { dx[i] = P[i + 1][0] - P[i][0]; m[i] = dx[i] > 0 ? (P[i + 1][1] - P[i][1]) / dx[i] : 0; }
+  if (n < 3 || dx.some(d => d <= 0)) return P.map((p, i) => (i ? 'L' : 'M') + pt(p)).join('');
+  const t = [m[0]];
+  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : 2 * m[i - 1] * m[i] / (m[i - 1] + m[i]);
+  t[n - 1] = m[n - 2];
+  let d = 'M' + pt(P[0]);
+  for (let i = 0; i < n - 1; i++) d += `C${pt([P[i][0] + dx[i] / 3, P[i][1] + t[i] * dx[i] / 3])} ${pt([P[i + 1][0] - dx[i] / 3, P[i + 1][1] - t[i + 1] * dx[i] / 3])} ${pt(P[i + 1])}`;
+  return d;
+}
+let CHART_N = 0;
 function lineChart(o) {
   const series = o.series.map(s => Object.assign({}, s, { pts: s.pts.filter(p => p.y != null && Number.isFinite(p.y)).sort((a, b) => dnum(a.x) - dnum(b.x)) }));
   const all = series.flatMap(s => s.pts);
   if (!all.length) return `<div class="empty">${o.empty || 'No data yet'}</div>`;
-  const W = 340, H = o.h || 170, pl = 34, pr = 12, pt = 12, pb = 24;
+  const W = 340, H = o.h || 170, pl = 34, pr = 12, pt = 16, pb = 24, id = 'cg' + (++CHART_N);
   const xs = all.map(p => dnum(p.x));
   let x0 = Math.min(...xs), x1 = Math.max(...xs); if (x1 - x0 < 6) { const c = (x0 + x1) / 2; x0 = c - 3; x1 = c + 3; }
   const ys = all.map(p => p.y); if (o.goal != null) ys.push(o.goal);
@@ -293,20 +307,38 @@ function lineChart(o) {
   const ticks = niceTicks(y0, y1);
   if (o.yMin == null) y0 = ticks[0]; if (o.yMax == null) y1 = ticks[ticks.length - 1];
   const X = v => pl + (v - x0) / (x1 - x0) * (W - pl - pr), Y = v => pt + (1 - (v - y0) / (y1 - y0)) * (H - pt - pb);
-  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(o.alt || 'chart')}">`;
-  ticks.filter(v => v >= y0 - 1e-9 && v <= y1 + 1e-9).forEach(v => { const y = Y(v); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="gl"/><text x="${pl - 5}" y="${y + 3.5}" text-anchor="end">${o.fmt ? o.fmt(v) : r1(v)}</text>`; });
+  const fmt = v => (o.fmt ? o.fmt(v) : r1(v));
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(o.alt || 'chart')}">`, defs = '', marks = '';
+  ticks.filter(v => v >= y0 - 1e-9 && v <= y1 + 1e-9).forEach(v => { const y = Y(v); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="gl"/><text x="${pl - 5}" y="${y + 3.5}" text-anchor="end">${fmt(v)}</text>`; });
   if (o.goal != null) s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(o.goal)}" y2="${Y(o.goal)}" class="goal"/><text x="${W - pr}" y="${Y(o.goal) - 4}" text-anchor="end" style="fill:var(--green)">${o.goalLabel || 'goal'}</text>`;
   const minD = all.reduce((a, p) => (dnum(p.x) < dnum(a) ? p.x : a), all[0].x), maxD = all.reduce((a, p) => (dnum(p.x) > dnum(a) ? p.x : a), all[0].x);
   s += `<text x="${pl}" y="${H - 6}">${fmtD(minD)}</text>`;
   if (minD !== maxD) s += `<text x="${W - pr}" y="${H - 6}" text-anchor="end">${fmtD(maxD)}</text>`;
-  series.forEach(se => {
+  const main = series.find(x => x.pts.length > 1 && !x.dash) || series.find(x => x.pts.length), tags = [];
+  series.forEach((se, k) => {
     if (!se.pts.length) return;
-    const path = se.pts.map((p, i) => `${i ? 'L' : 'M'}${X(dnum(p.x)).toFixed(1)},${Y(p.y).toFixed(1)}`).join('');
-    if (se.pts.length > 1 && se === series.find(x => x.pts.length > 1) && !se.dash) s += `<path d="${path}L${X(dnum(se.pts[se.pts.length - 1].x)).toFixed(1)},${H - pb}L${X(dnum(se.pts[0].x)).toFixed(1)},${H - pb}Z" class="area" style="fill:${se.color}"/>`;
-    if (se.pts.length > 1) s += `<path d="${path}" class="ln" style="stroke:${se.color}${se.dash ? ';stroke-dasharray:5 4' : ''}"/>`;
-    se.pts.forEach(p => (s += `<circle cx="${X(dnum(p.x)).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${se.pts.length > 30 ? 2.5 : 3.8}" class="pt" style="fill:${se.color}"/>`));
+    const P = se.pts.map(p => [X(dnum(p.x)), Y(p.y)]), path = smoothPath(P), last = P[P.length - 1];
+    if (se.pts.length > 1 && se === main) {
+      defs += `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${se.color};stop-opacity:.34"/><stop offset="1" style="stop-color:${se.color};stop-opacity:0"/></linearGradient>`;
+      s += `<path d="${path}L${last[0].toFixed(1)},${H - pb}L${P[0][0].toFixed(1)},${H - pb}Z" class="area" fill="url(#${id})"/>`;
+    }
+    if (se.pts.length > 1) s += `<path d="${path}" class="ln${se.dash ? '' : ' draw'}" ${se.dash ? '' : 'pathLength="1" '}style="stroke:${se.color}${se.dash ? ';stroke-dasharray:5 4' : ''}"/>`;
+    const small = se.pts.length > 30;
+    P.slice(0, -1).forEach(p => (marks += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${small ? 1.8 : 3}" class="pt" style="fill:${se.color}"/>`));
+    // the latest value stands out: a soft halo, a bigger dot and its number
+    if (!se.dash) {
+      marks += `${se === main ? `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="5" class="halo" style="fill:${se.color}"/>` : ''}<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4.6" class="pt now" style="fill:${se.color}"/>`;
+      tags.push({ x: last[0], y: last[1], t: String(fmt(se.pts[se.pts.length - 1].y)), color: se.color });
+    }
   });
-  s += '</svg>';
+  // value tags, kept inside the chart and off each other
+  tags.sort((a, b) => a.y - b.y).forEach((g, i) => {
+    const w = g.t.length * 6.4 + 12, x = clamp(g.x - w / 2, pl + 2, W - w - 2);
+    let y = g.y - 26; if (y < 1 || (i && Math.abs(g.y - tags[i - 1].y) < 20)) y = g.y + 9;
+    if (y + 17 > H - pb + 4) y = g.y - 26;
+    marks += `<g class="tag"><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="17" rx="8.5" style="fill:${g.color}"/><text x="${(x + w / 2).toFixed(1)}" y="${(y + 12.2).toFixed(1)}" text-anchor="middle">${g.t}</text></g>`;
+  });
+  s += marks + (defs ? `<defs>${defs}</defs>` : '') + '</svg>';
   if (series.length > 1 || o.legend) s += `<div class="legend">${series.map(se => `<span><i style="background:${se.color}"></i>${esc(se.name)}</span>`).join('')}</div>`;
   return s;
 }
@@ -314,16 +346,17 @@ function barChart(o) {
   if (!o.bars.length) return `<div class="empty">${o.empty || 'No data yet'}</div>`;
   const W = 340, H = o.h || 150, pl = 30, pr = 6, pt = 14, pb = 22, n = o.bars.length;
   const bt = niceTicks(0, o.max || Math.max(1, ...o.bars.map(b => b.v || 0)), 2), max = bt[bt.length - 1];
-  const bw = (W - pl - pr) / n;
-  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(o.alt || 'bar chart')}">`;
-  bt.map(v => v / max).forEach(k => { const y = pt + (1 - k) * (H - pt - pb); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="gl"/><text x="${pl - 4}" y="${y + 3.5}" text-anchor="end">${o.fmt ? o.fmt(max * k) : Math.round(max * k)}</text>`; });
-  if (o.goal != null) { const y = pt + (1 - o.goal / max) * (H - pt - pb); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="goal"/>`; }
+  const bw = (W - pl - pr) / n, ih = H - pt - pb;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart bars" role="img" aria-label="${esc(o.alt || 'bar chart')}">`;
+  bt.map(v => v / max).forEach(k => { const y = pt + (1 - k) * ih; s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="gl"/><text x="${pl - 4}" y="${y + 3.5}" text-anchor="end">${o.fmt ? o.fmt(max * k) : Math.round(max * k)}</text>`; });
   o.bars.forEach((b, i) => {
-    const v = b.v || 0, h = (Math.min(v, max) / max) * (H - pt - pb), x = pl + i * bw + bw * 0.18, y = H - pb - h;
-    s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.64).toFixed(1)}" height="${Math.max(h, v ? 2 : 0).toFixed(1)}" rx="3" style="fill:${b.color || 'var(--acc)'}"/>`;
+    const v = b.v || 0, h = (Math.min(v, max) / max) * ih, x = pl + i * bw + bw * 0.18, y = H - pb - h, w = bw * 0.64, r = Math.min(5, w / 2), hh = Math.max(h, v ? 2 : 0);
+    s += `<rect class="track" x="${x.toFixed(1)}" y="${pt}" width="${w.toFixed(1)}" height="${ih}" rx="${r.toFixed(1)}"/>`;
+    if (hh) s += `<rect class="cbar${i === n - 1 ? ' now' : ''}" x="${x.toFixed(1)}" y="${(H - pb - hh).toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="${Math.min(r, hh / 2).toFixed(1)}" style="fill:${b.color || 'var(--acc)'};--i:${i}"/>`;
     if (b.top) s += `<text x="${(x + bw * 0.32).toFixed(1)}" y="${(y - 3).toFixed(1)}" text-anchor="middle" style="font-size:9.5px">${b.top}</text>`;
-    s += `<text x="${(x + bw * 0.32).toFixed(1)}" y="${H - 7}" text-anchor="middle">${esc(b.label)}</text>`;
+    s += `<text x="${(x + bw * 0.32).toFixed(1)}" y="${H - 7}" text-anchor="middle"${i === n - 1 ? ' class="nowl"' : ''}>${esc(b.label)}</text>`;
   });
+  if (o.goal != null) { const y = pt + (1 - o.goal / max) * ih; s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="goal"/>`; }
   return s + '</svg>';
 }
 function ring(pct, label) {

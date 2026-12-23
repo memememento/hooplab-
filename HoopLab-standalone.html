@@ -341,10 +341,17 @@ ol.steps li,ul.bul li{margin:6px 0}
 /* charts */
 .chart{width:100%;height:auto;display:block}
 .chart .ax{stroke:var(--border);stroke-width:1}
-.chart .gl{stroke:var(--surface3);stroke-width:1;stroke-dasharray:2 4}
-.chart .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
-.chart .area{stroke:none;opacity:.14}
-.chart .pt{stroke:var(--surface);stroke-width:2}
+.chart .gl{stroke:color-mix(in srgb,var(--text) 9%,transparent);stroke-width:1}
+.chart .ln{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.chart .area{stroke:none}
+.chart .pt{stroke:var(--surface);stroke-width:1.6}
+.chart .pt.now{stroke-width:2.4}
+.chart .halo{opacity:0;transform-box:fill-box;transform-origin:center;animation:chartHalo 2.6s ease-out 1.2s infinite}
+.chart .tag text{fill:#fff;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.chart .track{fill:color-mix(in srgb,var(--text) 6%,transparent)}
+.chart .cbar{opacity:.72}
+.chart .cbar.now{opacity:1}
+.chart text.nowl{fill:var(--text);font-weight:700}
 .chart text{font-size:10.5px;fill:var(--muted)}
 .chart .goal{stroke:var(--green);stroke-dasharray:5 4;stroke-width:1.5}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
@@ -687,7 +694,7 @@ body.cele-open .toast{opacity:0}
 .medal-svg.bronze{--m:#b0683c;--g:#2e1608}
 .medal-svg.silver{--m:#b4bcc8;--g:#232830}
 .medal-svg.gold{--m:#f5b82e;--g:#4a3000}
-.medal-svg.legend{--m:var(--acc);--g:#fff}
+.medal-svg.elite{--m:var(--acc);--g:#fff}
 .medal-svg:not(.locked){filter:drop-shadow(0 4px 9px color-mix(in srgb,var(--m) 42%,transparent))}
 :root[data-theme="light"] .medal-svg.locked{--m:#d9d9de;--g:#a3a3a8}
 .medal.pop .medal-svg{animation:medalFlip .95s var(--ease) both}
@@ -723,13 +730,36 @@ body.cele-open .toast{opacity:0}
 .rimfig .span.ok{stroke:var(--green)}.rimfig text.spant.ok{fill:var(--green)}
 .rimfig .tape{fill:none;stroke:var(--eq2);stroke-width:1;stroke-linecap:round;opacity:.8}
 .rimfig text.tapet{fill:var(--faint);font-size:9.5px;font-weight:650}
+.rimfig .pastl{stroke:var(--text);stroke-width:1;opacity:var(--o)}
+.rimfig .zbox{fill:color-mix(in srgb,var(--surface) 70%,transparent);stroke:color-mix(in srgb,var(--text) 12%,transparent);stroke-width:1}
+.rimfig text.zt{fill:var(--muted);font-size:9.5px;font-weight:700;letter-spacing:.02em}
+.rimfig text.zl{fill:var(--faint);font-size:8.5px;font-weight:650}
+.rimfig .zrim{stroke:var(--acc);stroke-width:3;stroke-linecap:round}
+.rimfig .zp{fill:none;stroke:var(--text);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.rimfig .zd{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rimfig .zd .hit{fill:transparent;stroke:none}
+.rimfig .zd .dot{fill:var(--muted);stroke:var(--surface);stroke-width:1.2}
+.rimfig .zd.now .dot{fill:var(--text);stroke-width:1.6}
 .rimfig .you.dim{opacity:.3}
 .rimfig .you.unknown{opacity:.45}
 .rimfig .eye{fill:var(--surface)}
 main.enter .rimfig .jumper{animation:rimJump 1s var(--ease) .3s both}
 main.enter .rimfig .gap,main.enter .rimfig .over,main.enter .rimfig .span,main.enter .rimfig .spant{animation:fadeIn .5s ease 1s both}
+main.enter .rimfig .pastl{animation:fadeIn .35s ease calc(.25s + var(--i) * 90ms) both}
+main.enter .rimfig .zp{stroke-dasharray:1;animation:chartDraw .9s cubic-bezier(.5,0,.2,1) .35s both}
+main.enter .rimfig .zd{animation:fadeIn .3s ease calc(.4s + var(--i) * 110ms) both}
 @keyframes rimJump{from{transform:translateY(var(--lift))}to{transform:none}}
-@media (prefers-reduced-motion:reduce){main.enter .rimfig .jumper,main.enter .rimfig .gap,main.enter .rimfig .over,main.enter .rimfig .span,main.enter .rimfig .spant{animation:none}}
+@media (prefers-reduced-motion:reduce){main.enter .rimfig .zp{stroke-dasharray:none}main.enter .rimfig .pastl,main.enter .rimfig .zd,main.enter .rimfig .zp,main.enter .rimfig .jumper,main.enter .rimfig .gap,main.enter .rimfig .over,main.enter .rimfig .span,main.enter .rimfig .spant{animation:none}}
+
+/* ---- v1.14: charts draw themselves in when a screen opens ---- */
+@keyframes chartHalo{0%{transform:scale(1);opacity:.34}70%,100%{transform:scale(2.5);opacity:0}}
+@keyframes chartDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes chartBar{from{transform:scaleY(0)}to{transform:none}}
+main.enter .chart .ln.draw,main.fade .chart .ln.draw{stroke-dasharray:1;animation:chartDraw 1s cubic-bezier(.5,0,.2,1) .15s both}
+main.enter .chart .area,main.fade .chart .area{animation:fadeIn .7s ease .75s both}
+main.enter .chart .pt,main.fade .chart .pt,main.enter .chart .tag,main.fade .chart .tag{animation:fadeIn .4s ease .95s both}
+main.enter .chart .cbar,main.fade .chart .cbar{transform-box:fill-box;transform-origin:50% 100%;animation:chartBar .6s var(--ease) calc(.08s + var(--i) * 28ms) both}
+@media (prefers-reduced-motion:reduce){.chart .halo{animation:none;opacity:0}main.enter .chart .ln.draw,main.fade .chart .ln.draw{stroke-dasharray:none;animation:none}main.enter .chart .area,main.fade .chart .area,main.enter .chart .pt,main.fade .chart .pt,main.enter .chart .tag,main.fade .chart .tag,main.enter .chart .cbar,main.fade .chart .cbar{animation:none}}
 </style>
 </head>
 <body>
@@ -1904,7 +1934,7 @@ const PROGRAM = (() => {
 /* ---- core.js ---- */
 /* HoopLab — core: utilities, storage, photos DB, charts, icons, timer, sheets */
 'use strict';
-const APP_VERSION = '1.13.0';
+const APP_VERSION = '1.14.0';
 const LS_KEY = 'hooplab.v1';
 
 /* ---------- dates & utils ---------- */
@@ -2184,11 +2214,25 @@ function niceTicks(lo, hi, n = 3) {
   for (let v = Math.floor(lo / step + 1e-9) * step; v < hi + step - step * 1e-6; v += step) t.push(+v.toFixed(6));
   return t;
 }
+/* a smooth line through the points that never overshoots them (monotone cubic) */
+function smoothPath(P) {
+  const n = P.length, pt = p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+  const dx = [], m = [];
+  for (let i = 0; i < n - 1; i++) { dx[i] = P[i + 1][0] - P[i][0]; m[i] = dx[i] > 0 ? (P[i + 1][1] - P[i][1]) / dx[i] : 0; }
+  if (n < 3 || dx.some(d => d <= 0)) return P.map((p, i) => (i ? 'L' : 'M') + pt(p)).join('');
+  const t = [m[0]];
+  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : 2 * m[i - 1] * m[i] / (m[i - 1] + m[i]);
+  t[n - 1] = m[n - 2];
+  let d = 'M' + pt(P[0]);
+  for (let i = 0; i < n - 1; i++) d += `C${pt([P[i][0] + dx[i] / 3, P[i][1] + t[i] * dx[i] / 3])} ${pt([P[i + 1][0] - dx[i] / 3, P[i + 1][1] - t[i + 1] * dx[i] / 3])} ${pt(P[i + 1])}`;
+  return d;
+}
+let CHART_N = 0;
 function lineChart(o) {
   const series = o.series.map(s => Object.assign({}, s, { pts: s.pts.filter(p => p.y != null && Number.isFinite(p.y)).sort((a, b) => dnum(a.x) - dnum(b.x)) }));
   const all = series.flatMap(s => s.pts);
   if (!all.length) return `<div class="empty">${o.empty || 'No data yet'}</div>`;
-  const W = 340, H = o.h || 170, pl = 34, pr = 12, pt = 12, pb = 24;
+  const W = 340, H = o.h || 170, pl = 34, pr = 12, pt = 16, pb = 24, id = 'cg' + (++CHART_N);
   const xs = all.map(p => dnum(p.x));
   let x0 = Math.min(...xs), x1 = Math.max(...xs); if (x1 - x0 < 6) { const c = (x0 + x1) / 2; x0 = c - 3; x1 = c + 3; }
   const ys = all.map(p => p.y); if (o.goal != null) ys.push(o.goal);
@@ -2197,20 +2241,38 @@ function lineChart(o) {
   const ticks = niceTicks(y0, y1);
   if (o.yMin == null) y0 = ticks[0]; if (o.yMax == null) y1 = ticks[ticks.length - 1];
   const X = v => pl + (v - x0) / (x1 - x0) * (W - pl - pr), Y = v => pt + (1 - (v - y0) / (y1 - y0)) * (H - pt - pb);
-  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(o.alt || 'chart')}">`;
-  ticks.filter(v => v >= y0 - 1e-9 && v <= y1 + 1e-9).forEach(v => { const y = Y(v); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="gl"/><text x="${pl - 5}" y="${y + 3.5}" text-anchor="end">${o.fmt ? o.fmt(v) : r1(v)}</text>`; });
+  const fmt = v => (o.fmt ? o.fmt(v) : r1(v));
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(o.alt || 'chart')}">`, defs = '', marks = '';
+  ticks.filter(v => v >= y0 - 1e-9 && v <= y1 + 1e-9).forEach(v => { const y = Y(v); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="gl"/><text x="${pl - 5}" y="${y + 3.5}" text-anchor="end">${fmt(v)}</text>`; });
   if (o.goal != null) s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(o.goal)}" y2="${Y(o.goal)}" class="goal"/><text x="${W - pr}" y="${Y(o.goal) - 4}" text-anchor="end" style="fill:var(--green)">${o.goalLabel || 'goal'}</text>`;
   const minD = all.reduce((a, p) => (dnum(p.x) < dnum(a) ? p.x : a), all[0].x), maxD = all.reduce((a, p) => (dnum(p.x) > dnum(a) ? p.x : a), all[0].x);
   s += `<text x="${pl}" y="${H - 6}">${fmtD(minD)}</text>`;
   if (minD !== maxD) s += `<text x="${W - pr}" y="${H - 6}" text-anchor="end">${fmtD(maxD)}</text>`;
-  series.forEach(se => {
+  const main = series.find(x => x.pts.length > 1 && !x.dash) || series.find(x => x.pts.length), tags = [];
+  series.forEach((se, k) => {
     if (!se.pts.length) return;
-    const path = se.pts.map((p, i) => `${i ? 'L' : 'M'}${X(dnum(p.x)).toFixed(1)},${Y(p.y).toFixed(1)}`).join('');
-    if (se.pts.length > 1 && se === series.find(x => x.pts.length > 1) && !se.dash) s += `<path d="${path}L${X(dnum(se.pts[se.pts.length - 1].x)).toFixed(1)},${H - pb}L${X(dnum(se.pts[0].x)).toFixed(1)},${H - pb}Z" class="area" style="fill:${se.color}"/>`;
-    if (se.pts.length > 1) s += `<path d="${path}" class="ln" style="stroke:${se.color}${se.dash ? ';stroke-dasharray:5 4' : ''}"/>`;
-    se.pts.forEach(p => (s += `<circle cx="${X(dnum(p.x)).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${se.pts.length > 30 ? 2.5 : 3.8}" class="pt" style="fill:${se.color}"/>`));
+    const P = se.pts.map(p => [X(dnum(p.x)), Y(p.y)]), path = smoothPath(P), last = P[P.length - 1];
+    if (se.pts.length > 1 && se === main) {
+      defs += `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${se.color};stop-opacity:.34"/><stop offset="1" style="stop-color:${se.color};stop-opacity:0"/></linearGradient>`;
+      s += `<path d="${path}L${last[0].toFixed(1)},${H - pb}L${P[0][0].toFixed(1)},${H - pb}Z" class="area" fill="url(#${id})"/>`;
+    }
+    if (se.pts.length > 1) s += `<path d="${path}" class="ln${se.dash ? '' : ' draw'}" ${se.dash ? '' : 'pathLength="1" '}style="stroke:${se.color}${se.dash ? ';stroke-dasharray:5 4' : ''}"/>`;
+    const small = se.pts.length > 30;
+    P.slice(0, -1).forEach(p => (marks += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${small ? 1.8 : 3}" class="pt" style="fill:${se.color}"/>`));
+    // the latest value stands out: a soft halo, a bigger dot and its number
+    if (!se.dash) {
+      marks += `${se === main ? `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="5" class="halo" style="fill:${se.color}"/>` : ''}<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4.6" class="pt now" style="fill:${se.color}"/>`;
+      tags.push({ x: last[0], y: last[1], t: String(fmt(se.pts[se.pts.length - 1].y)), color: se.color });
+    }
   });
-  s += '</svg>';
+  // value tags, kept inside the chart and off each other
+  tags.sort((a, b) => a.y - b.y).forEach((g, i) => {
+    const w = g.t.length * 6.4 + 12, x = clamp(g.x - w / 2, pl + 2, W - w - 2);
+    let y = g.y - 26; if (y < 1 || (i && Math.abs(g.y - tags[i - 1].y) < 20)) y = g.y + 9;
+    if (y + 17 > H - pb + 4) y = g.y - 26;
+    marks += `<g class="tag"><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="17" rx="8.5" style="fill:${g.color}"/><text x="${(x + w / 2).toFixed(1)}" y="${(y + 12.2).toFixed(1)}" text-anchor="middle">${g.t}</text></g>`;
+  });
+  s += marks + (defs ? `<defs>${defs}</defs>` : '') + '</svg>';
   if (series.length > 1 || o.legend) s += `<div class="legend">${series.map(se => `<span><i style="background:${se.color}"></i>${esc(se.name)}</span>`).join('')}</div>`;
   return s;
 }
@@ -2218,16 +2280,17 @@ function barChart(o) {
   if (!o.bars.length) return `<div class="empty">${o.empty || 'No data yet'}</div>`;
   const W = 340, H = o.h || 150, pl = 30, pr = 6, pt = 14, pb = 22, n = o.bars.length;
   const bt = niceTicks(0, o.max || Math.max(1, ...o.bars.map(b => b.v || 0)), 2), max = bt[bt.length - 1];
-  const bw = (W - pl - pr) / n;
-  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(o.alt || 'bar chart')}">`;
-  bt.map(v => v / max).forEach(k => { const y = pt + (1 - k) * (H - pt - pb); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="gl"/><text x="${pl - 4}" y="${y + 3.5}" text-anchor="end">${o.fmt ? o.fmt(max * k) : Math.round(max * k)}</text>`; });
-  if (o.goal != null) { const y = pt + (1 - o.goal / max) * (H - pt - pb); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="goal"/>`; }
+  const bw = (W - pl - pr) / n, ih = H - pt - pb;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart bars" role="img" aria-label="${esc(o.alt || 'bar chart')}">`;
+  bt.map(v => v / max).forEach(k => { const y = pt + (1 - k) * ih; s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="gl"/><text x="${pl - 4}" y="${y + 3.5}" text-anchor="end">${o.fmt ? o.fmt(max * k) : Math.round(max * k)}</text>`; });
   o.bars.forEach((b, i) => {
-    const v = b.v || 0, h = (Math.min(v, max) / max) * (H - pt - pb), x = pl + i * bw + bw * 0.18, y = H - pb - h;
-    s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.64).toFixed(1)}" height="${Math.max(h, v ? 2 : 0).toFixed(1)}" rx="3" style="fill:${b.color || 'var(--acc)'}"/>`;
+    const v = b.v || 0, h = (Math.min(v, max) / max) * ih, x = pl + i * bw + bw * 0.18, y = H - pb - h, w = bw * 0.64, r = Math.min(5, w / 2), hh = Math.max(h, v ? 2 : 0);
+    s += `<rect class="track" x="${x.toFixed(1)}" y="${pt}" width="${w.toFixed(1)}" height="${ih}" rx="${r.toFixed(1)}"/>`;
+    if (hh) s += `<rect class="cbar${i === n - 1 ? ' now' : ''}" x="${x.toFixed(1)}" y="${(H - pb - hh).toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="${Math.min(r, hh / 2).toFixed(1)}" style="fill:${b.color || 'var(--acc)'};--i:${i}"/>`;
     if (b.top) s += `<text x="${(x + bw * 0.32).toFixed(1)}" y="${(y - 3).toFixed(1)}" text-anchor="middle" style="font-size:9.5px">${b.top}</text>`;
-    s += `<text x="${(x + bw * 0.32).toFixed(1)}" y="${H - 7}" text-anchor="middle">${esc(b.label)}</text>`;
+    s += `<text x="${(x + bw * 0.32).toFixed(1)}" y="${H - 7}" text-anchor="middle"${i === n - 1 ? ' class="nowl"' : ''}>${esc(b.label)}</text>`;
   });
+  if (o.goal != null) { const y = pt + (1 - o.goal / max) * ih; s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="goal"/>`; }
   return s + '</svg>';
 }
 function ring(pct, label) {
@@ -3126,7 +3189,7 @@ function vDunk() {
     const t = c.aTouch != null ? c.aTouch : c.sTouch, gap = RIM - t, hitT = gap <= 0, dGap = RIM + clr - t;
     h += `<div class="eyebrow acc">Rim touch${c.aTouch == null ? ' · standing jump' : ''}</div><div class="big" style="margin-top:4px">${hitT ? 'Rim reached' : `${r1(gap)} in <small style="font-size:17px;font-weight:650;color:var(--muted);letter-spacing:0">to go</small>`}</div>
       ${rimGraphic(c, clr)}
-      <p class="small muted" style="margin:6px 0 0">Drawn to scale. ${dGap > 0 ? `The dunk line is a rough estimate (rim + ${clr} in): <b style="color:var(--text)">${r1(dGap)} in</b> above your best touch.` : `Your best touch is above the estimated dunk line (rim + ${clr} in).`}${c.aTouch == null ? ' Add a run-up jump test to see your approach touch.' : ''}</p>`;
+      <p class="small muted" style="margin:6px 0 0">Drawn to scale. ${dGap > 0 ? `The dunk line is a rough estimate (rim + ${clr} in): <b style="color:var(--text)">${r1(dGap)} in</b> above your best touch.` : `Your best touch is above the estimated dunk line (rim + ${clr} in).`}${c.aTouch == null ? ' Add a run-up jump test to see your approach touch.' : ''}${(p => p.length ? ` The faint lines are your earlier jump tests: <b style="color:var(--text)">${t - p[0].v >= 0 ? '+' : '−'}${r1(Math.abs(t - p[0].v))} in</b> since ${fmtD(p[0].date)}. Tap a dot in the close-up for its date.` : '')(t > c.reach + 0.5 ? rimPast(c) : [])}</p>`;
     if (hitT) h += `<p class="small" style="color:var(--green);margin:10px 0 0"><b>Theoretical rim-touch threshold reached</b> (touch ≥ 120 in). Touching the rim is still not the same as dunking.</p>`;
   }
   h += `</div>`;
@@ -4263,7 +4326,7 @@ ACT.celeClose = () => { const el = $('#cele'); if (!el) return; el.classList.rem
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#cele')) ACT.celeClose(); });
 
 /* ---------- dunk milestone medals ---------- */
-const MEDAL_TIER = ['bronze', 'bronze', 'silver', 'silver', 'gold', 'gold', 'gold', 'legend'];
+const MEDAL_TIER = ['bronze', 'bronze', 'silver', 'silver', 'gold', 'gold', 'gold', 'elite'];
 const MEDAL_SHORT = { standing: 'Standing vert', approach: 'Approach vert', touch: 'Touch rim', touch_consistent: 'Touch 3 of 5', grab: 'Grab rim', tennis: 'Tennis ball', mini: 'Mini ball', regulation: 'Dunk' };
 const MEDAL_RIM = '<path d="M20 41h24"/><path class="thin" d="M22.5 41l3 8h13l3-8"/>';
 const MEDAL_GLYPH = {
@@ -4301,6 +4364,13 @@ ACT.msOpen = el => {
 /* ---------- Dunk Lab: the rim, to scale ----------
    Side view with one scale for everything (2.5 units per inch): the floor, the rim at 120 in, your standing reach,
    your highest measured touch, and the estimated dunk line (rim + your chosen clearance). */
+/* earlier jump tests of the same kind as the headline touch (run-up if there is one), oldest first, without the current one */
+function rimPast(c) {
+  if (c.reach == null) return [];
+  const k = c.aTouch != null ? 'approach' : 'standing';
+  return sortedJumps().filter(j => j[k] != null && Number.isFinite(j[k])).slice(0, -1).map(j => ({ date: j.date, val: j[k], v: c.reach + j[k], kind: k }));
+}
+ACT.rimPast = el => toast(`${el.dataset.d ? fmtD(el.dataset.d) : 'Latest'}: touch ${el.dataset.v}″ (${el.dataset.val} in ${el.dataset.k === 'approach' ? 'with run-up' : 'standing'})`);
 function rimGraphic(c, clr) {
   const W = 340, H = 366, FLOOR = 350, PX = 2.5, TOPV = 136, y = v => FLOOR - Math.min(v, TOPV) * PX, f = n => Math.round(n * 10) / 10;
   const known = c.reach != null, reach = known ? clamp(c.reach, 48, 118) : 96;
@@ -4314,6 +4384,7 @@ function rimGraphic(c, clr) {
   const es = ext(STANDP), ej = ext(JUMPP), k = reach * PX / (es.bot - es.top);
   const place = (p, e, cx, handY) => `<g transform="translate(${f(cx)},${f(handY - e.top * k)}) scale(${f(k * 100) / 100})">${FIG.draw(p)}</g>`;
   const jumping = known && touch != null && touch > reach + 0.5;
+  const jumpingPast = () => (jumping ? rimPast(c).slice(-8) : []);
   let s = `<svg class="fig rimfig" viewBox="0 0 ${W} ${H}" role="img" aria-label="Side view to scale: rim at 120 inches${known ? `, standing reach ${r1(c.reach)} inches` : ''}${touch != null ? `, highest touch ${r1(touch)} inches` : ''}">`;
   // gap bands
   const X0 = 104, X1 = 262;
@@ -4322,6 +4393,9 @@ function rimGraphic(c, clr) {
     else if (best > RIM) s += `<rect class="over" x="${X0}" y="${f(y(best))}" width="${X1 - X0}" height="${f(y(RIM) - y(best))}"/>`;
     if (best < dunk) s += `<rect class="gap2" x="${X0}" y="${f(y(dunk))}" width="${X1 - X0}" height="${f(y(Math.max(best, RIM)) - y(dunk))}"/>`;
   }
+  // earlier jump tests: one faint line each, brighter the more recent
+  const past = jumpingPast(), PN = past.length;
+  past.forEach((o, i) => { s += `<line class="pastl" x1="${X0}" y1="${f(y(o.v))}" x2="${X1}" y2="${f(y(o.v))}" style="--o:${f(0.16 + 0.34 * (i + 1) / PN)};--i:${i}"/>`; });
   // floor, stanchion, backboard, rim and net
   const yr = y(RIM);
   s += `<line class="floor" x1="${X0 - 6}" y1="${FLOOR}" x2="${W - 4}" y2="${FLOOR}"/>`;
@@ -4351,6 +4425,18 @@ function rimGraphic(c, clr) {
   // you: standing with one arm up, and (once a jump is measured) at the top of your jump
   s += `<g class="you${jumping ? ' dim' : ''}${known ? '' : ' unknown'}">${place(STANDP, es, 134, y(reach))}</g>`;
   if (jumping) s += `<g class="jumper" style="--lift:${f((Math.min(touch, TOPV) - reach) * PX)}px">${place(JUMPP, ej, 188, y(touch))}</g>`;
+  // ...and a magnified close-up of the climb beside the hoop: every test as a dot, the rim as the line to reach
+  if (PN) {
+    const bx = 224, bw = 82, by = 152, bh = 150, it = by + 26, ib = by + bh - 22;
+    const pts = past.concat([{ date: c.lj && c.lj.date, v: touch, val: touch - reach, kind: past[0].kind, now: true }]);
+    const lo = Math.min(...pts.map(o => o.v), RIM) - 0.5, hi = Math.max(...pts.map(o => o.v), RIM) + 0.5, zy = v => ib - (v - lo) / (hi - lo) * (ib - it);
+    const zx = i => bx + 12 + i * (bw - 24) / (pts.length - 1), P = pts.map((o, i) => [zx(i), zy(o.v)]);
+    s += `<g class="zoom"><rect class="zbox" x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="12"/><text class="zt" x="${bx + 10}" y="${by + 16}">Your climb</text>`;
+    s += `<line class="zrim" x1="${bx + 8}" y1="${f(zy(RIM))}" x2="${bx + bw - 8}" y2="${f(zy(RIM))}"/>`;
+    s += `<path class="zp" pathLength="1" d="${smoothPath(P)}"/>`;
+    pts.forEach((o, i) => { s += `<g class="zd${o.now ? ' now' : ''}" data-act="rimPast" data-d="${o.date || ''}" data-v="${r1(o.v)}" data-val="${r1(o.val)}" data-k="${o.kind}" style="--i:${i}"><circle class="hit" cx="${f(P[i][0])}" cy="${f(P[i][1])}" r="11"/><circle class="dot" cx="${f(P[i][0])}" cy="${f(P[i][1])}" r="${o.now ? 4.2 : 2.8}"/></g>`; });
+    s += `<text class="zl" x="${bx + 10}" y="${by + bh - 8}">${fmtD(past[0].date)}</text><text class="zl" x="${bx + bw - 10}" y="${by + bh - 8}" text-anchor="end">Now</text></g>`;
+  }
   return s + '</svg>';
 }
 
