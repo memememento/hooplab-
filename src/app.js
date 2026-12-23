@@ -29,7 +29,7 @@ function rxOf(date, it, pl) {
       adj = (deload ? 'Lighter (deload) week' : 'Readiness YELLOW') + (plyo ? ': halve the jumps or skip them.' : ': one fewer set, moderate effort (RPE ≤ 6).');
     }
   }
-  return { sets, reps, rest, load, adj, key, custom: !!S.customRx[key] };
+  return { sets, reps, rest, load, adj, key, custom: !!S.customRx[key], baseSets: c.sets ?? it.sets };
 }
 function W(date, create) {
   if (!S.workouts[date] && create) S.workouts[date] = { day: dayKey(date), week: S.program.week, ex: {}, completed: false, notes: '' };
@@ -65,7 +65,11 @@ const sortedWeights = () => [...S.weights].sort((a, b) => a.date.localeCompare(b
 const latestWeight = () => { const w = sortedWeights(); return w.length ? w[w.length - 1] : null; };
 const proteinTotal = date => (S.protein[date] || []).reduce((a, e) => a + (Number(e.g) || 0), 0);
 const sortedJumps = () => [...S.jumps].sort((a, b) => a.date.localeCompare(b.date));
-const latestJump = () => { const j = sortedJumps(); return j.length ? j[j.length - 1] : null; };
+const latestJump = () => {
+  const j = sortedJumps(); if (!j.length) return null;
+  const last = k => { const x = j.filter(r => r[k] != null).pop(); return x ? x[k] : null; };
+  return { date: j[j.length - 1].date, reach: last('reach'), standing: last('standing'), approach: last('approach') };
+};
 const sortedGames = () => [...S.games].sort((a, b) => a.date.localeCompare(b.date));
 
 /* ---------- shell ---------- */
@@ -74,12 +78,22 @@ const TAB_TITLES = { today: 'Today', train: 'Training', elbow: 'Elbow Rehab', du
 function renderNav() {
   $('#nav').innerHTML = TABS.map(([k, l, ic]) => `<button data-act="tab" data-tab="${k}" class="${ui.tab === k ? 'on' : ''}" aria-label="${TAB_TITLES[k]}">${ic}<span>${l}</span></button>`).join('');
 }
+/* a row of tabs that scrolls sideways: keep the chosen tab in view and fade the edge where more tabs are hidden */
+function segScroll(root) {
+  root.querySelectorAll('.seg.scroll').forEach(s => {
+    const on = s.querySelector('.on');
+    if (on) s.scrollLeft = on.offsetLeft - (s.clientWidth - on.offsetWidth) / 2;
+    const fade = () => { s.classList.toggle('moreL', s.scrollLeft > 4); s.classList.toggle('moreR', s.scrollLeft < s.scrollWidth - s.clientWidth - 4); };
+    s.addEventListener('scroll', fade, { passive: true }); fade();
+  });
+}
 /* anim: 'enter' (default on navigation), 'fade' (sub-tab change), false (none) */
 function render(keepScroll, anim) {
   const y = window.scrollY, m = $('#main');
   const V = { today: vToday, train: vTrain, elbow: vElbow, dunk: vDunk, progress: vProgress }[ui.tab];
   m.classList.remove('enter', 'fade');
   m.innerHTML = V();
+  segScroll(m);
   ui.dayAnim = null;
   $('#tbTitle').textContent = TAB_TITLES[ui.tab];
   renderNav();
@@ -215,10 +229,10 @@ function vToday() {
     const lw = latestWeight(), ws = weekStats(mondayOf(t)), lj = latestJump(), lg = sortedGames().slice(-1)[0];
     h += secTitle('Snapshot', `<button class="linkbtn" data-act="goto" data-tab="progress" data-sub="overview">All progress</button>`);
     h += `<div class="grid2">
-    <div class="stat"><div class="k">Weight</div><div class="v">${lw ? lw.lb : '—'}<small> lb</small></div><div class="d">Goal ${S.profile.goalWeight} lb${lw ? ` · ${r1(lw.lb - S.profile.goalWeight)} to go` : ''}</div></div>
+    <div class="stat"><div class="k">Weight</div><div class="v">${lw ? lw.lb : NIL}<small> lb</small></div><div class="d">Goal ${S.profile.goalWeight} lb${lw ? ` · ${r1(lw.lb - S.profile.goalWeight)} to go` : ''}</div></div>
     <div class="stat"><div class="k">This week</div><div class="v">${ws.done}<small>/${ws.planned} sessions</small></div><div class="d">${Math.round(ws.pct * 100)}% complete</div></div>
-    <div class="stat"><div class="k">Approach vert</div><div class="v">${lj && lj.approach != null ? lj.approach : '—'}<small> in</small></div><div class="d">${lj ? 'Measured ' + fmtD(lj.date) : 'Not measured yet'}</div></div>
-    <div class="stat"><div class="k">Last game</div><div class="v">${lg ? lg.energy : '—'}<small>/5 energy</small></div><div class="d">${lg ? `2nd half ${lg.second ?? '—'}/5 · ${fmtD(lg.date)}` : 'No games logged'}</div></div></div>`;
+    <div class="stat"><div class="k">Approach vert</div><div class="v">${lj && lj.approach != null ? lj.approach : NIL}<small> in</small></div><div class="d">${lj ? 'Measured ' + fmtD(lj.date) : 'Not measured yet'}</div></div>
+    <div class="stat"><div class="k">Last game</div><div class="v">${lg ? lg.energy : NIL}<small>/5 energy</small></div><div class="d">${lg ? `2nd half ${lg.second ?? '—'}/5 · ${fmtD(lg.date)}` : 'No games logged'}</div></div></div>`;
   }
   h += `<p class="faint small" style="margin-top:16px">HoopLab is a training and self-monitoring tool — not medical care or individualised physiotherapy.</p>`;
   return h;
@@ -263,7 +277,7 @@ function weeklyCard(t) {
 }
 ACT.wkWeigh = () => { const lb = num(($('#wkLb') || {}).value); if (lb == null || lb < 80 || lb > 500) return toast('Enter your weight in lb'); S.weights.push({ id: uid(), date: today(), lb, notes: '' }); commit(); toast('Weigh-in saved'); };
 ACT.todayMore = () => { ui.todayMore = !ui.todayMore; render(true); };
-CHG.rehabTick = el => { const d = el.dataset.date; S.rehab[d] = S.rehab[d] || {}; if (el.checked) S.rehab[d][el.dataset.ex] = true; else delete S.rehab[d][el.dataset.ex]; commit(); };
+CHG.rehabTick = el => { const d = el.dataset.date; S.rehab[d] = S.rehab[d] || {}; if (el.checked) S.rehab[d][el.dataset.ex] = true; else delete S.rehab[d][el.dataset.ex]; autoComplete(d); commit(); };
 
 /* ---------- readiness ---------- */
 function readinessRow(t) {
@@ -355,14 +369,14 @@ function vDay(date) {
     const ex = EX.byId[it.ex], rx = rxOf(date, it, pl), st = itemStatus(date, it);
     const r = exRec(date, it.ex);
     const tgl = COACH.target(it.ex);
-    const sub = (ex.log === 'cardio' || it.sets === 1 ? rx.reps : `${rx.sets} × ${rx.reps}`) + (tgl != null ? ` · ${tgl} lb` : '');
+    const sub = (ex.log === 'cardio' || it.sets === 1 ? esc(rx.reps) : `${rx.sets} × ${esc(rx.reps)}`) + (tgl != null ? ` · ${tgl} lb` : '');
     h += `<div class="li tap${st === 'done' ? ' isdone' : ''}" data-act="exOpen" data-ex="${it.ex}" data-date="${date}"><div class="thumb">${thumb(ex)}</div><div class="grow"><div class="t">${it.pair ? `<span class="chip acc">Pair ${it.pair}</span> ` : ''}${ex.name}${it.optional ? ' <span class="chip">optional</span>' : ''}</div><div class="s">${sub}${rx.rest ? ` · rest ${fmtRest(rx.rest)}` : ''}${rx.custom ? ' · <span class="acc">edited</span>' : ''}</div>${rx.adj ? `<div class="s" style="color:var(--${lvl === 'red' ? 'red' : 'yellow'})">${rx.adj}</div>` : ''}${r && r.status === 'skipped' ? `<div class="s">Skipped: ${esc(r.reason || '')}</div>` : ''}</div>${statusBtn(st, 'exQuick', `data-ex="${it.ex}" data-date="${date}"`)}</div>`;
   });
   h += `</div>`;
   if (pl.type === 'game') {
     const g = S.games.find(x => x.date === date);
     h += g ? `<div class="card tight"><div class="row between"><div><b>Game logged</b><div class="small muted">${g.duration || '—'} min · energy ${g.energy}/5 · RPE ${g.rpe}/10 · ${g.points ?? 0} pts</div></div><button class="btn sm" data-act="gameForm" data-id="${g.id}">Edit</button></div></div>`
-      : `<button class="btn primary block" data-act="gameForm" data-date="${date}">${IC.ball} Log game</button>`;
+      : `<button class="btn primary block" style="margin-bottom:12px" data-act="gameForm" data-date="${date}">${IC.ball} Log game</button>`;
   }
   h += stretchBlock(date, pl, 'post');
   if (pl.type !== 'rest') {
@@ -416,7 +430,7 @@ function exSheetHTML(id, date) {
   let h = `<div class="row wrap" style="gap:6px"><span class="chip ${ex.cat === 'rehab-add' ? 'red' : ex.cat === 'rehab' ? 'green' : 'acc'}">${EX.CAT_LABEL[ex.cat]}</span>${date ? `<span class="chip">${fmtDL(date)}</span>` : ''}</div>`;
   if (ex.cat === 'rehab-add') h += `<div class="banner-approval" style="margin-top:10px">ADDITIONAL EXERCISES — ONLY PERFORM AFTER APPROVAL FROM MY PHYSIOTHERAPIST.</div>`;
   if (rx && !ui.editRx) {
-    h += `<div class="rx"><div class="stat"><div class="k">Sets</div><div class="v">${rx.sets}</div></div><div class="stat"><div class="k">Reps / time</div><div class="v"${String(rx.reps).length > 7 ? ' style="font-size:14px;line-height:1.25;margin-top:5px"' : ''}>${esc(rx.reps)}</div></div><div class="stat"><div class="k">Rest</div><div class="v">${rx.rest ? fmtRest(rx.rest) : '—'}</div></div></div>`;
+    h += `<div class="rx"><div class="stat"><div class="k">Sets</div><div class="v">${rx.sets}</div></div><div class="stat"><div class="k">Reps / time</div><div class="v"${String(rx.reps).length > 7 ? ' style="font-size:14px;line-height:1.25;margin-top:5px"' : ''}>${esc(rx.reps)}</div></div><div class="stat"><div class="k">Rest</div><div class="v">${rx.rest ? fmtRest(rx.rest) : NIL}</div></div></div>`;
     const tg = COACH.target(id);
     if (tg != null) h += `<p class="small"><b>Coach target:</b> <span class="acc" style="font-weight:700">${tg} lb</span>${rx.load ? ` · ${esc(rx.load)}` : ''}</p>`;
     else if (rx.load) h += `<p class="small"><b>Load:</b> ${esc(rx.load)}</p>`;
@@ -424,7 +438,7 @@ function exSheetHTML(id, date) {
     if (it.pair) { const mate = pl.items.find(x => x.pair === it.pair && x.ex !== id); if (mate) h += `<p class="small"><span class="chip acc">Pair ${it.pair}</span> Alternate with <b>${esc(EX.byId[mate.ex].name)}</b>: one set of this, rest 2–3 min, one set of that, rest 2–3 min.</p>`; }
     if (rx.adj) h += notice('warn', rx.adj);
   } else if (rx && ui.editRx) {
-    h += `<div class="card flat" id="rxEdit"><h4>Edit prescription</h4><div class="grid2"><div><label class="f">Sets</label><input type="number" name="sets" inputmode="numeric" min="1" max="10" value="${rx.sets}"></div><div><label class="f">Rest (seconds)</label><input type="number" name="rest" inputmode="numeric" min="0" step="15" value="${rx.rest}"></div></div>
+    h += `<div class="card flat" id="rxEdit"><h4>Edit prescription</h4><div class="grid2"><div><label class="f">Sets</label><input type="number" name="sets" inputmode="numeric" min="1" max="10" value="${rx.baseSets ?? rx.sets}"></div><div><label class="f">Rest (seconds)</label><input type="number" name="rest" inputmode="numeric" min="0" step="15" value="${rx.rest}"></div></div>
       <label class="f">Reps / time</label><input type="text" name="reps" value="${esc(rx.reps)}"><label class="f">Load / target</label><input type="text" name="load" value="${esc(rx.load)}" placeholder="e.g. 35 lb, light">
       <p class="small muted">Applies to this exercise on ${PROGRAM.DAY_NAMES[pl.day]}s in the ${PROGRAM.PHASES[pl.phase].name} phase.</p>
       <div class="row"><button class="btn primary grow" data-act="rxSave" data-ex="${id}" data-date="${date}">Save</button><button class="btn" data-act="rxReset" data-ex="${id}" data-date="${date}">Reset default</button><button class="btn ghost" data-act="rxEdit">Cancel</button></div></div>`;
@@ -510,7 +524,7 @@ function historySection(id) {
     if (!best || w > best.w || (w === best.w && rr > best.r)) best = { w, r: rr, d: x.d };
     const e = w * (1 + rr / 30); if (rr <= 12 && (!bestE || e > bestE.e)) bestE = { e, d: x.d };
   }));
-  let h = `<div class="divider"></div><h4>History & personal bests</h4><div class="grid2" style="margin:8px 0"><div class="stat"><div class="k">Heaviest set</div><div class="v">${best.w}<small> lb × ${best.r}</small></div><div class="d">${fmtD(best.d)}</div></div><div class="stat"><div class="k">Est. 1-rep max*</div><div class="v">${bestE ? Math.round(bestE.e) : '—'}<small> lb</small></div><div class="d">*rough estimate, not a target</div></div></div>`;
+  let h = `<div class="divider"></div><h4>History & personal bests</h4><div class="grid2" style="margin:8px 0"><div class="stat"><div class="k">Heaviest set</div><div class="v">${best.w}<small> lb × ${best.r}</small></div><div class="d">${fmtD(best.d)}</div></div><div class="stat"><div class="k">Est. 1-rep max*</div><div class="v">${bestE ? Math.round(bestE.e) : NIL}<small> lb</small></div><div class="d">*rough estimate, not a target</div></div></div>`;
   h += lineChart({ series: [{ name: 'Top set (lb)', color: 'var(--acc)', pts: hs.map(x => ({ x: x.d, y: Math.max(...x.sets.map(s => num(s.w))) })) }], h: 130, alt: 'Top set weight over time' });
   h += `<div class="hist">${hs.slice(-6).reverse().map(x => `<div class="h"><span>${fmtD(x.d)}</span><span>${x.sets.map(s => `${s.w}×${s.r}`).join(', ')}</span></div>`).join('')}</div>`;
   return h;
@@ -590,7 +604,7 @@ function progCheckHTML() {
   const rds = Object.keys(S.readiness).filter(d => d >= refMon && d <= addDays(refMon, 6)).map(d => S.readiness[d]);
   const sore = avg(rds.map(r => r.soreness)), counts = { green: 0, yellow: 0, red: 0 }; rds.forEach(r => counts[r.override ? r.override.level : r.result]++);
   let h = `<p class="small muted">Week reviewed: ${fmtD(refMon)} – ${fmtD(addDays(refMon, 6))}. You are on program week <b>${S.program.week}</b>.</p>
-    <div class="grid3" style="margin:10px 0"><div class="stat"><div class="k">Sessions</div><div class="v">${ws.done}/${ws.planned}</div></div><div class="stat"><div class="k">Avg soreness</div><div class="v">${sore == null ? '—' : r1(sore)}</div></div><div class="stat"><div class="k">Readiness</div><div class="v" style="font-size:14px"><span style="color:var(--green)">${counts.green}G</span> <span style="color:var(--yellow)">${counts.yellow}Y</span> <span style="color:var(--red)">${counts.red}R</span></div></div></div>`;
+    <div class="grid3" style="margin:10px 0"><div class="stat"><div class="k">Sessions</div><div class="v">${ws.done}/${ws.planned}</div></div><div class="stat"><div class="k">Avg soreness</div><div class="v">${sore == null ? NIL : r1(sore)}</div></div><div class="stat"><div class="k">Readiness</div><div class="v" style="font-size:14px"><span style="color:var(--green)">${counts.green}G</span> <span style="color:var(--yellow)">${counts.yellow}Y</span> <span style="color:var(--red)">${counts.red}R</span></div></div></div>`;
   if (rds.length < 3) h += notice('info', 'Fewer than 3 readiness check-ins this week — answers below matter more than the numbers.');
   h += PQ.map(([k, q]) => `<div style="padding:10px 0;border-top:1px solid var(--border)"><div class="small" style="margin-bottom:6px">${q}</div>${toggleGroupPQ(k)}</div>`).join('');
   const ans = ui.pq || {}, answered = PQ.every(([k]) => ans[k]);
@@ -619,7 +633,8 @@ ACT.progApply = el => {
 
 /* ---------- game log ---------- */
 ACT.gameForm = el => {
-  const g = el.dataset.id ? S.games.find(x => x.id === el.dataset.id) : null;
+  // one game per day: opening the form for a day that already has a game edits that game
+  const g = el.dataset.id ? S.games.find(x => x.id === el.dataset.id) : S.games.find(x => x.date === (el.dataset.date || today()));
   const d = g ? g.date : (el.dataset.date || today());
   const v = g || { date: d, duration: '', energy: null, rpe: null, points: '', heavy: null, first: null, second: null, painAny: false, pain: '', notes: '', rebounds: '', assists: '' };
   openSheet(g ? 'Edit game' : 'Log game', () => `<div id="gForm">
@@ -641,9 +656,17 @@ ACT.gameSave = el => {
   const f = $('#gForm');
   const g = { id: el.dataset.id || uid(), date: fval(f, 'date') || today(), duration: num(fval(f, 'duration')), points: num(fval(f, 'points')), energy: num(fval(f, 'energy')), rpe: num(fval(f, 'rpe')), heavy: fval(f, 'heavy') || null, first: num(fval(f, 'first')), second: num(fval(f, 'second')), painAny: fval(f, 'painAny'), pain: fval(f, 'pain'), notes: fval(f, 'notes'), rebounds: num(fval(f, 'rebounds')), assists: num(fval(f, 'assists')), used: Object.fromEntries($$('#gUsed .pick', f).map(b => [b.dataset.k, b.classList.contains('on')])) };
   if (!g.energy || !g.rpe) return toast('Choose energy and RPE');
-  const i = S.games.findIndex(x => x.id === g.id); if (i >= 0) S.games[i] = g; else S.games.push(g);
-  exRec(g.date, 'game', true).status = 'done'; W(g.date, true).completed = true;
+  const i = S.games.findIndex(x => x.id === g.id), was = i >= 0 ? S.games[i].date : null;
+  if (i >= 0) S.games[i] = g; else S.games.push(g);
+  if (was && was !== g.date) gameUnmark(was);
+  if (planFor(g.date).type === 'game') { exRec(g.date, 'game', true).status = 'done'; W(g.date, true).completed = true; } // only game day counts the game as the session
   closeSheet(); commit(); toast('Game saved');
   if (g.painAny) setTimeout(() => toast('Pain noted — if it persists or worsens, get it assessed.'), 2600);
 };
-ACT.gameDel = async el => { if (!await ask('Delete this game log?')) return; S.games = S.games.filter(g => g.id !== el.dataset.id); closeSheet(); commit(); };
+ACT.gameDel = async el => { if (!await ask('Delete this game log?')) return; const g = S.games.find(x => x.id === el.dataset.id); S.games = S.games.filter(x => x.id !== el.dataset.id); if (g) gameUnmark(g.date); closeSheet(); commit(); };
+/* a game was deleted or moved off this day: the day is no longer "done" because of it */
+function gameUnmark(d) {
+  if (S.games.some(x => x.date === d) || planFor(d).type !== 'game') return;
+  const r = exRec(d, 'game'); if (r) delete r.status;
+  const w = W(d); if (w) { w.completed = false; w.completedAt = null; }
+}

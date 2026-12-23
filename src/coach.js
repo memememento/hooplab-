@@ -224,7 +224,7 @@ COACH.ai = {
     const C = coachState();
     const data = COACH.ai.payload();
     const user = 'Training data (JSON):\n' + JSON.stringify(data);
-    C.ai.running = true; refreshSheet(); render(true);
+    C.ai.running = true; if (SHEET && SHEET.title === 'Coach') refreshSheet(); render(true);
     let res;
     try {
       if (inClaudeViewer()) {
@@ -247,7 +247,7 @@ COACH.ai = {
       C.ai.last = { at: new Date().toISOString(), model: res.model, summary: String(d.summary || ''), focus: (d.focus || []).slice(0, 3).map(String), cautions: (d.cautions || []).slice(0, 3).map(String), adjustments: adj };
       C.ai.error = null;
     } else C.ai.error = res.message;
-    save(); refreshSheet(); render(true);
+    save(); if (SHEET && SHEET.title === 'Coach') refreshSheet(); render(true);
   },
   loadBridge() {
     if (window.HoopAI) return Promise.resolve();
@@ -323,7 +323,7 @@ ACT.setFeel = el => {
 
 /* ---------- UI: coach card (Today) and coach sheet ---------- */
 function coachCard() {
-  const C = coachState(), recent = C.history.filter(h => !h.undone && daysBetween(h.appliedAt.slice(0, 10), today()) <= 7).slice(-3).reverse();
+  const C = coachState(), recent = C.history.filter(h => !h.undone && daysBetween(localDay(h.appliedAt), today()) <= 7).slice(-3).reverse();
   const pend = C.pending.filter(p => p.kind !== 'tip' && !p.blocked).length;
   let h = `<div class="card"><div class="card-head"><div class="ic">${IC.bolt}</div><div class="grow"><h3>Coach</h3><div class="muted small">Raises the challenge when sessions are too easy, and holds back when recovery or your elbow say so</div></div></div>`;
   if (!recent.length && !pend) h += `<p class="small muted">After each exercise, tap Too easy, Just right or Too hard. The coach uses those ratings to progress your next session.</p>`;
@@ -372,7 +372,7 @@ function coachSheetHTML() {
   if (C.ai.error) h += notice('warn', esc(C.ai.error));
   const L = C.ai.last;
   if (L) {
-    h += `<div class="card" style="margin-top:12px"><div class="small muted">${fmtDL(L.at.slice(0, 10))}${L.model ? ' · ' + esc(L.model) : ''}</div><p style="margin-top:6px">${esc(L.summary)}</p>`;
+    h += `<div class="card" style="margin-top:12px"><div class="small muted">${fmtDL(localDay(L.at))}${L.model ? ' · ' + esc(L.model) : ''}</div><p style="margin-top:6px">${esc(L.summary)}</p>`;
     if (L.adjustments.length) h += `<h4 style="margin-top:10px">Proposed changes</h4>` + L.adjustments.map((a, i) => `<div style="padding:8px 0;border-top:1px solid var(--border)"><div class="small"><b>${esc(EX.byId[a.raw.exercise_id] ? EX.byId[a.raw.exercise_id].name : a.raw.exercise_id)}</b> · ${esc(PROGRAM.DAY_NAMES[a.raw.day] || a.raw.day)} · ${esc(a.raw.change)}${a.raw.value ? ' → ' + esc(a.raw.value) : ''}</div><div class="small muted">${esc(a.raw.reason)}</div>${a.ok ? (a.applied ? '<span class="chip green" style="margin-top:4px">Applied</span>' : `<button class="btn sm primary" style="margin-top:6px" data-act="aiApply" data-i="${i}">${a.info ? 'OK' : 'Apply'}</button>`) : `<div class="small" style="color:var(--yellow);margin-top:4px">Not applied: ${esc(a.why)}</div>`}</div>`).join('');
     if (L.focus.length) h += `<h4 style="margin-top:10px">Focus next week</h4><ul class="bul small">${L.focus.map(f => `<li>${esc(f)}</li>`).join('')}</ul>`;
     if (L.cautions.length) h += `<h4 style="margin-top:10px">Cautions</h4><ul class="bul small">${L.cautions.map(f => `<li>${esc(f)}</li>`).join('')}</ul>`;
@@ -383,7 +383,7 @@ function coachSheetHTML() {
   const loads = Object.entries(C.loads);
   if (loads.length) h += `<div class="divider"></div><h4>Current weight targets</h4>` + loads.map(([id, l]) => `<div class="kv"><span>${esc(EX.byId[id] ? EX.byId[id].name : id)}</span><b>${l.w} lb</b></div>`).join('');
   const hist = C.history.slice(-10).reverse();
-  if (hist.length) h += `<div class="divider"></div><h4>Recent changes</h4>` + hist.map(x => `<div class="row" style="padding:5px 0"><div class="grow small">${esc(COACH.short(x))} <span class="faint">· ${fmtD(x.appliedAt.slice(0, 10))}${x.source === 'ai' ? ' · AI' : ''}</span></div>${x.undone ? '<span class="small faint">undone</span>' : `<button class="linkbtn" data-act="coachUndo" data-id="${x.id}">Undo</button>`}</div>`).join('');
+  if (hist.length) h += `<div class="divider"></div><h4>Recent changes</h4>` + hist.map(x => `<div class="row" style="padding:5px 0"><div class="grow small">${esc(COACH.short(x))} <span class="faint">· ${fmtD(localDay(x.appliedAt))}${x.source === 'ai' ? ' · AI' : ''}</span></div>${x.undone ? '<span class="small faint">undone</span>' : `<button class="linkbtn" data-act="coachUndo" data-id="${x.id}">Undo</button>`}</div>`).join('');
   h += `<details class="more"><summary>How the coach decides</summary><ul class="bul small">
     <li><b>Weights:</b> when every set reaches the top of the rep range and you rate it Too easy or Just right, the target goes up one step (5 lb; 2.5 lb on lateral raises). Too hard with missed reps lowers it ~10%.</li>
     <li><b>Easy cardio:</b> +5 min after two "too easy" sessions (max 45 min). <b>Intervals:</b> +1 round when they feel easy (max 3 extra).</li>

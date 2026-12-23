@@ -22,12 +22,12 @@ function pOverview() {
   const el7 = last7.map(d => S.elbow[d]).filter(x => x && x.daily != null);
   const tile = (k, label, v, d) => `<button class="stat tile" data-act="pChart" data-k="${k}"><div class="k">${label}<span class="chev">${IC.chev}</span></div><div class="v">${v}</div><div class="d">${d}</div></button>`;
   let h = `<div class="grid2">
-    ${tile('weight', 'Weight', `${lw ? lw.lb : '—'}<small> lb</small>`, `${lw ? `${Math.max(0, r1(lw.lb - goal))} lb to goal (${goal})` : 'Add a weigh-in'}${bar(lw ? (start - lw.lb) / Math.max(0.1, start - goal) : 0, 'green')}`)}
-    ${tile('protein', 'Protein, 7-day avg', `${pAvg != null ? Math.round(pAvg) : '—'}<small> g</small>`, `${pDays.length} day${pDays.length === 1 ? '' : 's'} logged · goal ${S.profile.proteinGoal}`)}
+    ${tile('weight', 'Weight', `${lw ? lw.lb : NIL}<small> lb</small>`, `${lw ? `${Math.max(0, r1(lw.lb - goal))} lb to goal (${goal})` : 'Add a weigh-in'}${bar(lw ? (start - lw.lb) / Math.max(0.1, start - goal) : 0, 'green')}`)}
+    ${tile('protein', 'Protein, 7-day avg', `${pAvg != null ? Math.round(pAvg) : NIL}<small> g</small>`, `${pDays.length} day${pDays.length === 1 ? '' : 's'} logged · goal ${S.profile.proteinGoal}`)}
     ${tile('week', 'This week', `${ws.done}<small>/${ws.planned} sessions</small>`, `${Math.round(ws.pct * 100)}% complete`)}
-    ${tile('vert', 'Approach vertical', `${lj && lj.approach != null ? lj.approach : '—'}<small> in</small>`, `${Object.values(S.milestones).filter(m => m.done).length}/8 dunk milestones`)}
-    ${tile('elbow', 'Elbow, 7-day avg', `${el7.length ? r1(avg(el7.map(x => x.daily))) : '—'}<small>/10</small>`, `${el7.length} entr${el7.length === 1 ? 'y' : 'ies'}`)}
-    ${tile('games', 'Last game', `${lg ? lg.energy : '—'}<small>/5 energy</small>`, lg ? `2nd half ${lg.second ?? '—'}/5 · ${fmtD(lg.date)}` : 'No games logged')}</div>
+    ${tile('vert', 'Approach vertical', `${lj && lj.approach != null ? lj.approach : NIL}<small> in</small>`, `${Object.values(S.milestones).filter(m => m.done).length}/8 dunk milestones`)}
+    ${tile('elbow', 'Elbow, 7-day avg', `${el7.length ? r1(avg(el7.map(x => x.daily))) : NIL}<small>/10</small>`, `${el7.length} entr${el7.length === 1 ? 'y' : 'ies'}`)}
+    ${tile('games', 'Last game', `${lg ? lg.energy : NIL}<small>/5 energy</small>`, lg ? `2nd half ${lg.second ?? '—'}/5 · ${fmtD(lg.date)}` : 'No games logged')}</div>
     <p class="small faint" style="margin:10px 2px 0;text-align:center">Tap a tile to see its chart.</p>`;
   const rdDays = Object.keys(S.readiness).sort().slice(-28);
   h += secTitle('Readiness', `<span class="small muted">last 4 weeks</span>`) + `<div class="card"><div class="row wrap" style="gap:4px">${rdDays.length ? rdDays.map(d => { const l = effLevel(d); return `<span title="${d}" style="width:18px;height:18px;border-radius:5px;background:var(--${l})"></span>`; }).join('') : '<span class="muted small">No check-ins yet.</span>'}</div></div>`;
@@ -46,14 +46,14 @@ ACT.pChart = el => { const c = P_CHART[el.dataset.k]; if (c) openSheet(c[0], c[1
 /* ---------- weight ---------- */
 function pBody() {
   const ws = sortedWeights(), lw = ws[ws.length - 1], start = S.profile.startWeight, goal = S.profile.goalWeight;
-  let h = `<div class="card"><div class="grid3"><div class="stat"><div class="k">Current</div><div class="v">${lw ? lw.lb : '—'}</div></div><div class="stat"><div class="k">Start</div><div class="v">${start}</div></div><div class="stat"><div class="k">Goal</div><div class="v">${goal}</div></div></div>
-    <div class="grid2" style="margin-top:8px"><div class="stat"><div class="k">Total change</div><div class="v">${lw ? (lw.lb - start > 0 ? '+' : '') + r1(lw.lb - start) : '—'}<small> lb</small></div></div><div class="stat"><div class="k">Remaining</div><div class="v">${lw ? Math.max(0, r1(lw.lb - goal)) : r1(start - goal)}<small> lb</small></div></div></div>
+  let h = `<div class="card"><div class="grid3"><div class="stat"><div class="k">Current</div><div class="v">${lw ? lw.lb : NIL}</div></div><div class="stat"><div class="k">Start</div><div class="v">${start}</div></div><div class="stat"><div class="k">Goal</div><div class="v">${goal}</div></div></div>
+    <div class="grid2" style="margin-top:8px"><div class="stat"><div class="k">Total change</div><div class="v">${lw ? (lw.lb - start > 0 ? '+' : '') + r1(lw.lb - start) : NIL}<small> lb</small></div></div><div class="stat"><div class="k">Remaining</div><div class="v">${lw ? Math.max(0, r1(lw.lb - goal)) : r1(start - goal)}<small> lb</small></div></div></div>
     <div style="margin-top:10px">${bar(lw ? (start - lw.lb) / Math.max(0.1, start - goal) : 0, 'green')}</div>
     <button class="linkbtn" data-act="settings">Change start / goal weight</button></div>`;
   h += `<div class="card" id="wForm"><h3>Add weigh-in</h3><div class="grid2"><div><label class="f">Date</label><input type="date" name="date" value="${today()}"></div><div><label class="f">Weight (lb)</label><input type="number" inputmode="decimal" step="0.1" name="lb" placeholder="${lw ? lw.lb : start}"></div></div><label class="f">Notes (optional)</label><input type="text" name="notes" placeholder="e.g. after travel, salty dinner"><button class="btn primary block" style="margin-top:10px" data-act="wSave">Save weigh-in</button>
     <p class="small muted" style="margin-top:8px">Weigh once a week under similar conditions (e.g. ${PROGRAM.DAY_NAMES[S.profile.weighDay]} morning, after the bathroom, before eating). Day-to-day swings of 1–3 lb from water, salt and food are normal — watch the weekly trend, not single readings.</p></div>`;
   h += secTitle('Weekly trend') + `<div class="card">${lineChart({ series: [{ name: 'Weekly average', color: 'var(--acc)', pts: weeklyAvgWeights() }, { name: 'Individual weigh-ins', color: 'var(--fig2)', pts: ws.map(w => ({ x: w.date, y: w.lb })), dash: true }], goal, goalLabel: `goal ${goal}`, legend: true, empty: 'No weigh-ins yet.', alt: 'Weight trend' })}</div>`;
-  if (ws.length) h += `<div class="list">${[...ws].reverse().map(w => `<div class="li"><div class="grow"><div class="t">${w.lb} lb</div><div class="s">${fmtDL(w.date)}${w.notes ? ' · ' + esc(w.notes) : ''}</div></div><button class="iconbtn" data-act="wDel" data-id="${w.id}" aria-label="Delete">${IC.trash}</button></div>`).join('')}</div>`;
+  if (ws.length) h += `<div class="list">${[...ws].reverse().map(w => `<div class="li"><div class="grow"><div class="t">${r1(w.lb)} lb</div><div class="s">${fmtDL(w.date)}${w.notes ? ' · ' + esc(w.notes) : ''}</div></div><button class="iconbtn" data-act="wDel" data-id="${w.id}" aria-label="Delete">${IC.trash}</button></div>`).join('')}</div>`;
   return h;
 }
 ACT.wSave = () => {
@@ -75,7 +75,7 @@ function pFuel() {
   let h = `<div class="row between" style="margin-bottom:8px"><button class="iconbtn" data-act="fuelNav" data-d="-1" aria-label="Previous day">${IC.back}</button><b>${d === today() ? 'Today' : fmtDL(d)}</b><button class="iconbtn" data-act="fuelNav" data-d="1" aria-label="Next day" ${d >= today() ? 'disabled style="opacity:.3"' : ''}>${IC.chev}</button></div>`;
   h += `<div class="card"><div class="row between"><div><div class="big">${tot}<small class="muted" style="font-size:16px"> / ${goal} g</small></div><div class="small muted">${tot >= goal ? 'Target reached ✓' : `${goal - tot} g remaining`}</div></div>${ring(tot / goal, Math.round(tot / goal * 100) + '%')}</div><div style="margin-top:10px">${bar(tot / goal, tot >= goal ? 'green' : '')}</div>
     <div class="row" style="margin-top:8px"><span class="small muted grow">Daily target</span><input type="number" inputmode="numeric" style="width:96px" value="${goal}" data-chg="proteinGoal"><span class="small muted">g</span></div></div>`;
-  h += `<div class="card" id="pForm"><h3>Add food</h3><label class="f">Food</label><input type="text" name="name" placeholder="e.g. Greek yogurt 1 cup"><div class="grid2"><div><label class="f">Protein (g)</label><input type="number" inputmode="decimal" name="g" placeholder="20"></div><div><label class="f">Meal</label><select name="meal">${['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Pre-game', 'Post-workout'].map(m => `<option>${m}</option>`).join('')}</select></div></div>
+  h += `<div class="card" id="pForm"><h3>Add food</h3><label class="f">Food (optional)</label><input type="text" name="name" placeholder="e.g. Greek yogurt 1 cup"><div class="grid2"><div><label class="f">Protein (g)</label><input type="number" inputmode="decimal" name="g" placeholder="20"></div><div><label class="f">Meal</label><select name="meal">${['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Pre-game', 'Post-workout'].map(m => `<option>${m}</option>`).join('')}</select></div></div>
     <button class="btn primary block" style="margin-top:10px" data-act="pAdd" data-date="${d}">${IC.plus} Add</button>
     ${recentFoods().length ? `<div class="small muted" style="margin:10px 0 6px">Quick add (recent)</div><div class="row wrap" style="gap:6px">${recentFoods().map(e => `<button class="chip" style="border:0;cursor:pointer;min-height:32px" data-act="pQuick" data-n="${esc(e.name)}" data-g="${e.g}" data-m="${esc(e.meal || 'Snack')}" data-date="${d}">${esc(e.name)} · ${e.g}g</button>`).join('')}</div>` : ''}</div>`;
   if (list.length) h += `<div class="list">${list.map(e => `<div class="li"><div class="grow"><div class="t">${esc(e.name)}</div><div class="s">${esc(e.meal || '')}${e.time ? ' · ' + e.time : ''}</div></div><b>${e.g} g</b><button class="iconbtn" data-act="pDel" data-id="${e.id}" data-date="${d}" aria-label="Remove">${IC.trash}</button></div>`).join('')}</div>`;
@@ -99,8 +99,8 @@ function addProtein(d, name, g, meal) {
   commit(); toast(`+${g} g protein`);
 }
 ACT.pAdd = el => {
-  const f = $('#pForm') || $('#pFormSheet'), name = (fval(f, 'name') || '').trim(), g = num(fval(f, 'g'));
-  if (!name || g == null || g < 0 || g > 300) return toast('Enter a food and protein grams');
+  const f = $('#pForm') || $('#pFormSheet'), name = (fval(f, 'name') || '').trim() || 'Protein', g = num(fval(f, 'g'));
+  if (g == null || g <= 0 || g > 300) return toast('Enter the grams of protein');
   if ($('#pFormSheet')) closeSheet();
   addProtein(el.dataset.date, name, Math.round(g * 10) / 10, fval(f, 'meal'));
 };
@@ -108,7 +108,7 @@ ACT.pQuick = el => addProtein(el.dataset.date, el.dataset.n, num(el.dataset.g), 
 ACT.pDel = el => { const d = el.dataset.date; S.protein[d] = (S.protein[d] || []).filter(e => e.id !== el.dataset.id); commit(); };
 ACT.proteinForm = el => {
   const d = el.dataset.date || today();
-  openSheet('Add protein', () => `<div id="pFormSheet"><label class="f">Food</label><input type="text" name="name" placeholder="e.g. Chicken breast 6 oz"><div class="grid2"><div><label class="f">Protein (g)</label><input type="number" inputmode="decimal" name="g"></div><div><label class="f">Meal</label><select name="meal">${['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Pre-game', 'Post-workout'].map(m => `<option>${m}</option>`).join('')}</select></div></div><button class="btn primary block" style="margin-top:12px" data-act="pAdd" data-date="${d}">Add</button>
+  openSheet('Add protein', () => `<div id="pFormSheet"><label class="f">Food (optional)</label><input type="text" name="name" placeholder="e.g. Chicken breast 6 oz"><div class="grid2"><div><label class="f">Protein (g)</label><input type="number" inputmode="decimal" name="g"></div><div><label class="f">Meal</label><select name="meal">${['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Pre-game', 'Post-workout'].map(m => `<option>${m}</option>`).join('')}</select></div></div><button class="btn primary block" style="margin-top:12px" data-act="pAdd" data-date="${d}">Add</button>
     ${recentFoods().length ? `<div class="small muted" style="margin:12px 0 6px">Quick add</div><div class="row wrap" style="gap:6px">${recentFoods().map(e => `<button class="chip" style="border:0;cursor:pointer;min-height:32px" data-act="pQuickSheet" data-n="${esc(e.name)}" data-g="${e.g}" data-m="${esc(e.meal || 'Snack')}" data-date="${d}">${esc(e.name)} · ${e.g}g</button>`).join('')}</div>` : ''}</div>`);
 };
 ACT.pQuickSheet = el => { closeSheet(); ACT.pQuick(el); };
@@ -119,7 +119,7 @@ function pGames() {
   let h = `<button class="btn primary block" data-act="gameForm" data-date="${today()}" style="margin-bottom:12px">${IC.plus} Log a game</button>`;
   if (!gs.length) return h + `<div class="empty">No games logged yet. After each Tuesday game, log energy, RPE and how your first and second halves felt.</div>`;
   const last4 = gs.slice(-4), first4 = gs.slice(0, 4);
-  h += `<div class="grid3"><div class="stat"><div class="k">Games</div><div class="v">${gs.length}</div></div><div class="stat"><div class="k">Avg energy</div><div class="v">${r1(avg(last4.map(g => g.energy)))}</div><div class="d">last ${last4.length}</div></div><div class="stat"><div class="k">Avg 2nd half</div><div class="v">${last4.some(g => g.second) ? r1(avg(last4.filter(g => g.second).map(g => g.second))) : '—'}</div><div class="d">last ${last4.length}</div></div></div>`;
+  h += `<div class="grid3"><div class="stat"><div class="k">Games</div><div class="v">${gs.length}</div></div><div class="stat"><div class="k">Avg energy</div><div class="v">${r1(avg(last4.map(g => g.energy)))}</div><div class="d">last ${last4.length}</div></div><div class="stat"><div class="k">Avg 2nd half</div><div class="v">${last4.some(g => g.second) ? r1(avg(last4.filter(g => g.second).map(g => g.second))) : NIL}</div><div class="d">last ${last4.length}</div></div></div>`;
   if (gs.length >= 6) { const a = avg(first4.filter(g => g.second).map(g => g.second)), b = avg(last4.filter(g => g.second).map(g => g.second)); if (a && b) h += `<p class="small muted" style="margin-top:8px">Second-half rating: first ${first4.length} games avg ${r1(a)} → last ${last4.length} games avg ${r1(b)}.</p>`; }
   else h += `<p class="small muted" style="margin-top:8px">Trends become meaningful after ~6 games.</p>`;
   h += secTitle('Conditioning by half') + `<div class="card">${lineChart({ series: [{ name: '1st half', color: 'var(--green)', pts: gs.map(g => ({ x: g.date, y: g.first })) }, { name: '2nd half', color: 'var(--acc2)', pts: gs.map(g => ({ x: g.date, y: g.second })) }, { name: 'Energy', color: 'var(--acc)', pts: gs.map(g => ({ x: g.date, y: g.energy })) }], yMin: 1, yMax: 5, legend: true, alt: 'Game ratings' })}</div>`;
@@ -303,7 +303,7 @@ CHG.importData = async el => {
 ACT.copyBackup = async () => {
   const txt = JSON.stringify({ app: 'HoopLab', format: 1, version: APP_VERSION, exportedAt: new Date().toISOString(), state: S, photos: [] });
   try { await navigator.clipboard.writeText(txt); S.profile.lastBackup = today(); save(); toast('Backup copied — paste it into a note or file and save it as .json'); }
-  catch (e) { openSheet('Backup text', () => `<p class="small muted">Copying was blocked. Select all of this text, copy it and save it as a .json file.</p><textarea id="bkTxt" style="min-height:240px;font-size:12px" readonly>${esc(txt)}</textarea>`, { onMount: b => { const t = $('#bkTxt', b); t.focus(); t.select(); } }); }
+  catch (e) { openSheet('Backup text', () => `<p class="small muted">Copying was blocked. Select all of this text, copy it and save it as a .json file.</p><textarea id="bkTxt" style="min-height:240px;font-size:16px" readonly>${esc(txt)}</textarea>`, { onMount: b => { const t = $('#bkTxt', b); t.focus(); t.select(); } }); }
 };
 ACT.resetAll = async () => {
   if (!await ask('Erase ALL HoopLab data and photos on this device? Export a backup first if you might need it.')) return;
@@ -321,6 +321,7 @@ function applyTheme() {
 /* ---------- boot ---------- */
 function boot() {
   loadState(); applyTheme();
+  if (S.coach && S.coach.ai) S.coach.ai.running = false; // a review that was cut off by closing the app must not stay "running"
   $('#setBtn').innerHTML = IC.gear;
   $('#sheetClose').innerHTML = IC.x;
   $('#tReset').innerHTML = IC.reset; $('#tClose').innerHTML = IC.x;

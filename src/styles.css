@@ -568,3 +568,14 @@ button.stat.tile:active{transform:scale(.97);background:var(--surface2)}
 .camres label.f{text-align:left}
 .camtag{font-size:10.5px;font-weight:700;color:var(--acc2);border:1px solid currentColor;border-radius:5px;padding:0 4px;vertical-align:1px;text-transform:uppercase;letter-spacing:.03em}
 label.linkbtn{display:inline-block}
+
+/* ---- v1.11: polish ---- */
+.nil{color:var(--faint);font-weight:600}
+.seg.scroll.moreR{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+.seg.scroll.moreL{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 34px),transparent)}
+.seg.scroll.moreL.moreR{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent)}
+main .page-head .btn:not(.primary),main .section-title .btn:not(.primary){background:var(--surface)}
+:root[data-theme="light"] main .page-head .btn:not(.primary),:root[data-theme="light"] main .section-title .btn:not(.primary){box-shadow:0 1px 2px rgba(0,0,0,.08)}
+:root[data-theme="light"] main>.seg{background:var(--surface3)}
+:root[data-theme="light"] .card .seg,:root[data-theme="light"] .sheet .seg{background:var(--surface3)}
+.toggle:has(> button:nth-child(10)){display:grid;grid-template-columns:repeat(5,1fr)}

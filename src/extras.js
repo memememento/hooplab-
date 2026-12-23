@@ -149,7 +149,7 @@ function calHTML() {
   return `<div id="calForm"><p class="small muted" style="margin-top:0">Your phone's own Calendar does the reminding, so it works even when HoopLab is closed. On iPhone only Safari can add events to Calendar, so set-up happens on a small HoopLab page in Safari.</p>
     <a class="btn primary block" id="calGo" href="${esc(l.href)}" target="_blank" rel="noopener">${IC.calendar} Open reminder set-up</a>
     <button class="btn block ghost" style="margin-top:8px" data-act="calCopy">Copy the link instead</button>
-    <input id="calUrl" class="small" readonly value="${esc(l.url)}" aria-label="Reminder set-up link" style="display:none;margin-top:8px">
+    <input id="calUrl" type="text" readonly value="${esc(l.url)}" aria-label="Reminder set-up link" style="display:none;margin-top:8px;font-size:16px">
     <ol class="steps small" style="margin-top:14px"><li>Tap <b>Open reminder set-up</b>. Safari opens the page.</li><li><b>If nothing happens:</b> tap <b>Copy the link instead</b>, open Safari yourself, and paste it into the address bar.</li><li>On the page, pick a time and tap <b>Add to Calendar</b> for workouts, rehab and the weekly check.</li><li>Each time, tap <b>Add All</b> on the sheet that slides up.</li></ol>
     <p class="small muted">Nothing about you is sent. Safari only downloads a ready-made calendar file for the time you pick, from the same site that serves HoopLab.</p>
     <p class="small muted"><b>To stop them later:</b> delete a HoopLab event in Calendar and choose "Delete All Future Events".</p></div>`;

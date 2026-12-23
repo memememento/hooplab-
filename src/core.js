@@ -1,6 +1,6 @@
 /* HoopLab — core: utilities, storage, photos DB, charts, icons, timer, sheets */
 'use strict';
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.11.0';
 const LS_KEY = 'hooplab.v1';
 
 /* ---------- dates & utils ---------- */
@@ -12,7 +12,8 @@ const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); ret
 const dayIdx = s => (parseD(s).getDay() + 6) % 7; // Mon=0
 const dayKey = s => PROGRAM.DAYS[dayIdx(s)];
 const mondayOf = s => addDays(s, -dayIdx(s));
-const dnum = s => Math.round(parseD(s).getTime() / 864e5);
+const dnum = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; }; // whole days, the same in every time zone
+const localDay = iso => dstr(new Date(iso)); // a saved timestamp as the local calendar day
 const daysBetween = (a, b) => dnum(b) - dnum(a);
 const fmtD = (s, o = { month: 'short', day: 'numeric' }) => parseD(s).toLocaleDateString(undefined, o);
 const fmtDL = s => parseD(s).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
@@ -20,6 +21,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
 const r1 = n => Math.round(n * 10) / 10;
+const NIL = '<span class="nil">–</span>'; // "no value yet" in a big number slot
 const avg = a => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const $ = (s, el = document) => el.querySelector(s);
@@ -137,7 +139,7 @@ const IC = (() => {
     bike: p('<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9L8.5 6H7M15 9l-1.5-3H16"/>'),
     bolt: p('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'),
     legs: p('<path d="M9 3v7l-2 5 2 6M15 3v7l2 5-2 6"/>'),
-    feet: p('<path d="M7 4c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM17 10c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5z"/>'),
+    feet: p('<path d="M3 17v-4l4-6 3 3 5 2c3 1 6 2 6 5z"/><path d="M3 17h18M11 10l-1.5 2M14 11l-1.5 2"/>'),
     rest: p('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
     arm: p('<path d="M5 19c2-6 4-8 8-9l3-5 3 2-2 5c-1 3-4 6-9 8"/>'),
     food: p('<path d="M6 3v8M4 3v5a2 2 0 0 0 4 0V3M6 11v10M16 21V3c2.5 1 4 3.5 4 7h-4"/>'),
@@ -173,6 +175,7 @@ function toast(msg) {
 /* ---------- bottom sheet ---------- */
 let SHEET = null;
 function openSheet(title, renderFn, opts = {}) {
+  if (SHEET && SHEET.opts.onClose) SHEET.opts.onClose(); // a sheet replaced by another still gets to clean up
   SHEET = { title, renderFn, opts };
   const sh = $('#sheet');
   $('#sheetTitle').textContent = title;
@@ -267,6 +270,13 @@ const TIMER = {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) TIMER.draw(); });
 
 /* ---------- charts (inline SVG) ---------- */
+/* round axis steps (1, 2, 2.5, 5 × a power of ten) so charts read 200 / 205 / 210 instead of 199.1 / 203.4 */
+function niceTicks(lo, hi, n = 3) {
+  const raw = Math.max(hi - lo, 1e-9) / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+  const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag, t = [];
+  for (let v = Math.floor(lo / step + 1e-9) * step; v < hi + step - step * 1e-6; v += step) t.push(+v.toFixed(6));
+  return t;
+}
 function lineChart(o) {
   const series = o.series.map(s => Object.assign({}, s, { pts: s.pts.filter(p => p.y != null && Number.isFinite(p.y)).sort((a, b) => dnum(a.x) - dnum(b.x)) }));
   const all = series.flatMap(s => s.pts);
@@ -277,10 +287,11 @@ function lineChart(o) {
   const ys = all.map(p => p.y); if (o.goal != null) ys.push(o.goal);
   let y0 = o.yMin ?? Math.min(...ys), y1 = o.yMax ?? Math.max(...ys);
   if (y1 - y0 < (o.minSpan || 2)) { const c = (y0 + y1) / 2, h = (o.minSpan || 2) / 2; y0 = o.yMin ?? c - h; y1 = o.yMax ?? c + h; }
-  if (o.yMin == null) y0 -= (y1 - y0) * 0.08; if (o.yMax == null) y1 += (y1 - y0) * 0.08;
+  const ticks = niceTicks(y0, y1);
+  if (o.yMin == null) y0 = ticks[0]; if (o.yMax == null) y1 = ticks[ticks.length - 1];
   const X = v => pl + (v - x0) / (x1 - x0) * (W - pl - pr), Y = v => pt + (1 - (v - y0) / (y1 - y0)) * (H - pt - pb);
   let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(o.alt || 'chart')}">`;
-  for (let k = 0; k <= 3; k++) { const v = y0 + (y1 - y0) * k / 3, y = Y(v); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="gl"/><text x="${pl - 5}" y="${y + 3.5}" text-anchor="end">${o.fmt ? o.fmt(v) : r1(v)}</text>`; }
+  ticks.filter(v => v >= y0 - 1e-9 && v <= y1 + 1e-9).forEach(v => { const y = Y(v); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="gl"/><text x="${pl - 5}" y="${y + 3.5}" text-anchor="end">${o.fmt ? o.fmt(v) : r1(v)}</text>`; });
   if (o.goal != null) s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(o.goal)}" y2="${Y(o.goal)}" class="goal"/><text x="${W - pr}" y="${Y(o.goal) - 4}" text-anchor="end" style="fill:var(--green)">${o.goalLabel || 'goal'}</text>`;
   const minD = all.reduce((a, p) => (dnum(p.x) < dnum(a) ? p.x : a), all[0].x), maxD = all.reduce((a, p) => (dnum(p.x) > dnum(a) ? p.x : a), all[0].x);
   s += `<text x="${pl}" y="${H - 6}">${fmtD(minD)}</text>`;
@@ -299,10 +310,10 @@ function lineChart(o) {
 function barChart(o) {
   if (!o.bars.length) return `<div class="empty">${o.empty || 'No data yet'}</div>`;
   const W = 340, H = o.h || 150, pl = 30, pr = 6, pt = 14, pb = 22, n = o.bars.length;
-  const max = o.max || Math.max(1, ...o.bars.map(b => b.v || 0));
+  const bt = niceTicks(0, o.max || Math.max(1, ...o.bars.map(b => b.v || 0)), 2), max = bt[bt.length - 1];
   const bw = (W - pl - pr) / n;
   let s = `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(o.alt || 'bar chart')}">`;
-  [0, 0.5, 1].forEach(k => { const y = pt + (1 - k) * (H - pt - pb); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="gl"/><text x="${pl - 4}" y="${y + 3.5}" text-anchor="end">${o.fmt ? o.fmt(max * k) : Math.round(max * k)}</text>`; });
+  bt.map(v => v / max).forEach(k => { const y = pt + (1 - k) * (H - pt - pb); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="gl"/><text x="${pl - 4}" y="${y + 3.5}" text-anchor="end">${o.fmt ? o.fmt(max * k) : Math.round(max * k)}</text>`; });
   if (o.goal != null) { const y = pt + (1 - o.goal / max) * (H - pt - pb); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="goal"/>`; }
   o.bars.forEach((b, i) => {
     const v = b.v || 0, h = (Math.min(v, max) / max) * (H - pt - pb), x = pl + i * bw + bw * 0.18, y = H - pb - h;

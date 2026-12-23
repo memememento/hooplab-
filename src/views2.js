@@ -68,10 +68,10 @@ ACT.rehabToggle = (el, e) => {
   const d = el.dataset.date, id = el.dataset.ex;
   S.rehab[d] = S.rehab[d] || {};
   if (S.rehab[d][id]) delete S.rehab[d][id]; else S.rehab[d][id] = true;
-  commit();
+  autoComplete(d); commit();
 };
 ACT.extraOpen = el => {
-  const id = el.dataset.ex;
+  const id = el.dataset.ex; ui.holdText = null; ui.editRx = false; ui.skipFor = null;
   openSheet(EX.byId[id].name, () => {
     const ap = S.extraApproval[id] || {};
     let h = exSheetHTML(id, null);
@@ -94,7 +94,7 @@ ACT.elbowForm = el => {
   const v = S.elbow[d0] || {};
   const rd = S.readiness[d0];
   openSheet('Elbow symptoms', () => `<div id="eForm">
-    <label class="f">Date</label><input type="date" name="date" value="${d0}">
+    <label class="f">Date</label><input type="date" name="date" value="${d0}" max="${today()}" data-chg="elbowDate">
     <label class="f">Daily elbow pain (0–10)</label>${slider('daily', v.daily ?? (rd ? rd.elbow : 0))}
     <label class="f">Pain during exercise (0–10)</label>${slider('during', v.during ?? 0)}
     <label class="f">Pain after exercise (0–10)</label>${slider('after', v.after ?? 0)}
@@ -104,11 +104,11 @@ ACT.elbowForm = el => {
     <label class="f">Notes</label><textarea name="notes">${esc(v.notes || '')}</textarea>
     <div class="row" style="margin-top:12px"><button class="btn primary grow" data-act="elbowSave" data-orig="${d0}">Save</button>${S.elbow[d0] ? `<button class="btn danger" data-act="elbowDel" data-date="${d0}">${IC.trash}</button>` : ''}</div></div>`);
 };
+CHG.elbowDate = el => { if (el.value) ACT.elbowForm({ dataset: { date: el.value } }); };
 ACT.elbowSave = el => {
   const f = $('#eForm'), d = fval(f, 'date') || today();
   const mw = fval(f, 'morningWorse');
   const rec = { daily: num(fval(f, 'daily')), during: num(fval(f, 'during')), after: num(fval(f, 'after')), morningWorse: mw === 'yes' ? true : mw === 'no' ? false : null, newSymptoms: fval(f, 'newSymptoms'), aggravating: fval(f, 'aggravating'), notes: fval(f, 'notes') };
-  if (el.dataset.orig !== d) delete S.elbow[el.dataset.orig];
   S.elbow[d] = rec; closeSheet(); commit();
   if (rec.newSymptoms) toast('New symptoms recorded — please arrange a reassessment.');
   else if (rec.during >= 4) toast('Above 4/10 during exercise — reduce effort or reps next time.');
@@ -153,8 +153,8 @@ function vDunk() {
   }
   h += `</div>`;
   if (c.reach != null) {
-    h += `<div class="card"><div class="grid3"><div class="stat"><div class="k">Approach</div><div class="v">${c.appr != null ? c.appr : '—'}<small> in</small></div><div class="d">with run-up</div></div><div class="stat"><div class="k">Standing</div><div class="v">${c.stand != null ? c.stand : '—'}<small> in</small></div><div class="d">no run-up</div></div><div class="stat"><div class="k">Needed</div><div class="v">${r1(c.need)}<small> in</small></div><div class="d">to touch rim</div></div></div>
-      <details class="more"><summary>More numbers and settings</summary>
+    h += `<div class="card"><div class="grid3"><div class="stat"><div class="k">Approach</div><div class="v">${c.appr != null ? c.appr : NIL}<small> in</small></div><div class="d">with run-up</div></div><div class="stat"><div class="k">Standing</div><div class="v">${c.stand != null ? c.stand : NIL}<small> in</small></div><div class="d">no run-up</div></div><div class="stat"><div class="k">Needed</div><div class="v">${r1(c.need)}<small> in</small></div><div class="d">to touch rim</div></div></div>
+      <details class="more" ontoggle="ui.dunkMore=this.open"${ui.dunkMore ? ' open' : ''}><summary>More numbers and settings</summary>
         <div class="kv"><span>Approach touch</span><b>${c.aTouch != null ? `${r1(c.aTouch)} in · ${ftin(c.aTouch)}` : '—'}</b></div>
         <div class="kv"><span>Standing touch</span><b>${c.sTouch != null ? `${r1(c.sTouch)} in · ${ftin(c.sTouch)}` : '—'}</b></div>
         <div class="kv"><span>Run-up adds</span><b>${c.appr != null && c.stand != null ? r1(c.appr - c.stand) + ' in' : '—'}</b></div>
@@ -177,7 +177,7 @@ function vDunk() {
   // milestones
   const doneN = MILESTONES.filter(([k]) => S.milestones[k] && S.milestones[k].done).length;
   h += secTitle('Dunk milestones', `<span class="small muted">${doneN}/8</span>`);
-  h += `<div class="card">${bar(doneN / 8)}<div style="margin-top:10px">${MILESTONES.map(([k, t, d, elbow], i) => { const m = S.milestones[k] || {}; return `<div class="ms ${m.done ? 'done' : ''}"><button class="num" data-act="msToggle" data-k="${k}" aria-label="Toggle milestone ${i + 1}">${m.done ? '✓' : i + 1}</button><div class="grow"><div class="t">${t}${elbow ? ` <span class="mslock" title="Needs elbow clearance">${IC.lock}</span>` : ''}</div><div class="small muted">${d}</div>${m.done ? `<div class="row small" style="margin-top:4px"><span class="muted">Completed</span><input type="date" value="${m.date || ''}" data-chg="msDate" data-k="${k}" style="max-width:170px;min-height:34px;padding:4px 8px;font-size:14px"></div>` : ''}</div></div>`; }).join('')}</div>
+  h += `<div class="card">${bar(doneN / 8)}<div style="margin-top:10px">${MILESTONES.map(([k, t, d, elbow], i) => { const m = S.milestones[k] || {}; return `<div class="ms ${m.done ? 'done' : ''}"><button class="num" data-act="msToggle" data-k="${k}" aria-label="Toggle milestone ${i + 1}">${m.done ? '✓' : i + 1}</button><div class="grow"><div class="t">${t}${elbow ? ` <span class="mslock" title="Needs elbow clearance">${IC.lock}</span>` : ''}</div><div class="small muted">${d}</div>${m.done ? `<div class="row small" style="margin-top:4px"><span class="muted">Completed</span><input type="date" value="${m.date || ''}" data-chg="msDate" data-k="${k}" style="max-width:176px;min-height:34px;padding:4px 8px;font-size:16px"></div>` : ''}</div></div>`; }).join('')}</div>
     <p class="small" style="margin:12px 0 0;color:var(--red)"><b>Steps 5 to 8 involve gripping.</b> They wait for elbow clearance from your physiotherapist.</p></div>`;
   // progression
   h += secTitle('Your vertical plan');
