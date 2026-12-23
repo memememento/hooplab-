@@ -137,6 +137,33 @@ const { serve, ok, done, PHONE, dismissCele } = require('./lib');
   const over = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   ok(!over, 'the medal grid fits the screen');
 
+  /* ---- Dunk Lab rim picture (to scale: 2.5 units per inch, floor at 350) ---- */
+  const rim = async (reach, jumps, width) => {
+    if (width) await page.setViewportSize({ width, height: 700 });
+    return page.evaluate(([reach, jumps]) => {
+      S.profile.standingReach = reach; S.jumps = jumps.map((j, i) => Object.assign({ id: 'j' + i, date: today(), reach, notes: '' }, j)); save(); ui.tab = 'dunk'; render(true, false);
+      const g = document.querySelector('#main svg.rimfig'), yOf = c => { const e = g.querySelector('line.ln.' + c); return e ? +e.getAttribute('y1') : null; }, top = sel => { const e = g.querySelector(sel); return e ? e.getBBox().y : null; };
+      const ly = [...g.querySelectorAll('text:not(.tapet):not(.spant)')].map(t => +t.getAttribute('y')).sort((a, b) => a - b);
+      return { html: g.outerHTML, text: g.textContent, hoop: +g.querySelector('.hoop').getAttribute('y1'), reach: yOf('reach'), touch: yOf('touch'), stand: yOf('stand'), dunk: yOf('dunk'), you: top('.you'), jumper: top('.jumper'), gap: g.querySelector('rect.gap') ? +g.querySelector('rect.gap').getAttribute('height') : null, over: !!g.querySelector('rect.over'),
+        minLabelGap: Math.min(...ly.slice(1).map((v, i) => v - ly[i])), head: document.querySelector('#main .card.hero').textContent, wide: document.documentElement.scrollWidth > innerWidth };
+    }, [reach, jumps]);
+  };
+  const near = (a, b, tol = 1.2) => a != null && Math.abs(a - b) <= tol;
+  let r = await rim(null, []);
+  ok(r.hoop === 50 && r.text.includes('Rim 120') && !r.text.includes('Reach') && r.jumper == null && !/NaN|undefined/.test(r.html), 'before a reach is entered the picture shows the rim at 10 ft and no measurements');
+  r = await rim(96, []);
+  ok(near(r.reach, 350 - 96 * 2.5) && near(r.hoop - r.reach, -60) && near(r.you, r.reach, 1.5) && near(r.gap, 60) && r.head.includes('24 in of vertical needed'), 'with a reach of 96 in, the fingertips sit on the reach line, 24 in below the rim, to scale', JSON.stringify([r.reach, r.you, r.gap]));
+  r = await rim(96, [{ standing: 17, approach: 20.5 }]);
+  ok(near(r.touch, 350 - 116.5 * 2.5) && near(r.stand, 350 - 113 * 2.5) && near(r.jumper, r.touch, 1.5) && near(r.gap, 8.75) && r.text.includes('Touch 116.5') && r.head.includes('3.5 in'), 'a measured jump puts the jumping figure\'s hand on the touch line, 3.5 in under the rim', JSON.stringify([r.touch, r.jumper, r.gap]));
+  ok(r.minLabelGap >= 15 && near(r.dunk, 350 - 126 * 2.5) && r.head.includes('9.5 in') && !/NaN|undefined/.test(r.html), 'the labels never overlap and the dunk line sits at rim + clearance', String(r.minLabelGap));
+  r = await rim(96, [{ standing: 22, approach: 27 }]);
+  ok(r.over && r.gap == null && r.head.includes('Rim reached') && r.head.includes('not the same as dunking'), 'a touch above the rim is shown in green and still says it is not a dunk');
+  r = await rim(96, [{ standing: 19.5, approach: null }]);
+  ok(near(r.touch, 350 - 115.5 * 2.5) && r.head.includes('standing jump') && r.head.includes('4.5 in'), 'with only a standing jump (for example from the camera) the picture uses that', r.head.slice(0, 60));
+  r = await rim(96, [{ standing: 17, approach: 20.5 }], 320);
+  ok(!r.wide && r.minLabelGap >= 15, 'the picture fits a small phone');
+  await page.setViewportSize({ width: 390, height: 844 });
+
   ok(errors.length === 0, 'no page errors', errors.join(' | '));
   await browser.close(); await srv.close(); done();
 })().catch(e => { console.error(e); process.exit(1); });

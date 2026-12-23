@@ -686,3 +686,32 @@ body.cele-open .toast{opacity:0}
 .setrow.flash{animation:pbFlash 1.3s ease-out both;border-radius:12px}
 @keyframes pbFlash{0%{background:color-mix(in srgb,#f5b82e 34%,transparent)}100%{background:transparent}}
 @media (prefers-reduced-motion:reduce){.medal.pop .medal-svg,.medal.pop::after,.setrow.flash{animation:none}.medal.pop::after{display:none}}
+
+/* ---- v1.13: Dunk Lab rim picture, to scale ---- */
+.rimfig{margin:12px 0 2px;overflow:visible}
+.rimfig .floor{stroke:var(--eq2);stroke-width:2;stroke-linecap:round}
+.rimfig .pole{fill:none;stroke:var(--eq2);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.rimfig .pole.thin{stroke-width:4}
+.rimfig .board{fill:color-mix(in srgb,var(--text) 16%,transparent);stroke:var(--eq2);stroke-width:1.2}
+.rimfig .hoop{stroke:var(--acc);stroke-width:4;stroke-linecap:round}
+.rimfig .netp{fill:none;stroke:var(--muted);stroke-width:.9;stroke-linejoin:round;opacity:.8}
+.rimfig .ln{stroke-width:1.3;stroke-dasharray:3 4;stroke-linecap:round}
+.rimfig .lead{fill:none;stroke-width:1.1;stroke-linejoin:round;opacity:.75}
+.rimfig .reach{stroke:var(--muted)}.rimfig .stand{stroke:var(--acc2)}.rimfig .touch{stroke:var(--text)}.rimfig .rimL{stroke:var(--acc)}.rimfig .dunk{stroke:var(--faint)}
+.rimfig text[class]{font-size:11px;font-weight:700;stroke:none;font-variant-numeric:tabular-nums}
+.rimfig text.reach{fill:var(--muted)}.rimfig text.stand{fill:var(--acc2)}.rimfig text.touch{fill:var(--text)}.rimfig text.rimL{fill:var(--acc)}.rimfig text.dunk{fill:var(--muted)}
+.rimfig .gap{fill:color-mix(in srgb,var(--acc) 24%,transparent)}
+.rimfig .over{fill:color-mix(in srgb,var(--green) 28%,transparent)}
+.rimfig .gap2{fill:color-mix(in srgb,var(--text) 7%,transparent)}
+.rimfig .span{fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rimfig text.spant{fill:var(--acc);font-size:12px;font-weight:800}
+.rimfig .span.ok{stroke:var(--green)}.rimfig text.spant.ok{fill:var(--green)}
+.rimfig .tape{fill:none;stroke:var(--eq2);stroke-width:1;stroke-linecap:round;opacity:.8}
+.rimfig text.tapet{fill:var(--faint);font-size:9.5px;font-weight:650}
+.rimfig .you.dim{opacity:.3}
+.rimfig .you.unknown{opacity:.45}
+.rimfig .eye{fill:var(--surface)}
+main.enter .rimfig .jumper{animation:rimJump 1s var(--ease) .3s both}
+main.enter .rimfig .gap,main.enter .rimfig .over,main.enter .rimfig .span,main.enter .rimfig .spant{animation:fadeIn .5s ease 1s both}
+@keyframes rimJump{from{transform:translateY(var(--lift))}to{transform:none}}
+@media (prefers-reduced-motion:reduce){main.enter .rimfig .jumper,main.enter .rimfig .gap,main.enter .rimfig .over,main.enter .rimfig .span,main.enter .rimfig .spant{animation:none}}

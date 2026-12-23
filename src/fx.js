@@ -118,3 +118,59 @@ ACT.msOpen = el => {
       : `<button class="btn primary block" style="margin-top:6px" data-act="msToggle" data-k="${k}">${IC.check} I did this</button>`}`;
   });
 };
+
+/* ---------- Dunk Lab: the rim, to scale ----------
+   Side view with one scale for everything (2.5 units per inch): the floor, the rim at 120 in, your standing reach,
+   your highest measured touch, and the estimated dunk line (rim + your chosen clearance). */
+function rimGraphic(c, clr) {
+  const W = 340, H = 366, FLOOR = 350, PX = 2.5, TOPV = 136, y = v => FLOOR - Math.min(v, TOPV) * PX, f = n => Math.round(n * 10) / 10;
+  const known = c.reach != null, reach = known ? clamp(c.reach, 48, 118) : 96;
+  const touch = c.aTouch != null ? c.aTouch : c.sTouch;            // highest measured touch (run-up if there is one)
+  const best = known ? Math.max(reach, touch ?? 0, c.sTouch ?? 0) : null;
+  const dunk = RIM + (num(clr) != null ? clamp(num(clr), 0, 20) : 6);
+  // figures share one scale, set so the standing figure's fingertips sit exactly on the reach line
+  const STANDP = { hip: [0, 0], torso: 180, legN: [0, 0, 90], legF: [1, 1, 90], armN: [176, 178], armF: [-5, -3] };
+  const JUMPP = { hip: [0, 0], torso: 178, legN: [6, -4, 28], legF: [-6, -12, 28], armN: [168, 174], armF: [-22, -34] };
+  const ext = p => { const J = FIG.solve(p); return { top: J.handN[1] - 3.6, bot: Math.max(J.ankleN[1], J.toeN[1], J.ankleF[1], J.toeF[1]) + 2.5 }; };
+  const es = ext(STANDP), ej = ext(JUMPP), k = reach * PX / (es.bot - es.top);
+  const place = (p, e, cx, handY) => `<g transform="translate(${f(cx)},${f(handY - e.top * k)}) scale(${f(k * 100) / 100})">${FIG.draw(p)}</g>`;
+  const jumping = known && touch != null && touch > reach + 0.5;
+  let s = `<svg class="fig rimfig" viewBox="0 0 ${W} ${H}" role="img" aria-label="Side view to scale: rim at 120 inches${known ? `, standing reach ${r1(c.reach)} inches` : ''}${touch != null ? `, highest touch ${r1(touch)} inches` : ''}">`;
+  // gap bands
+  const X0 = 104, X1 = 262;
+  if (known) {
+    if (best < RIM) s += `<rect class="gap" x="${X0}" y="${f(y(RIM))}" width="${X1 - X0}" height="${f(y(best) - y(RIM))}"/>`;
+    else if (best > RIM) s += `<rect class="over" x="${X0}" y="${f(y(best))}" width="${X1 - X0}" height="${f(y(RIM) - y(best))}"/>`;
+    if (best < dunk) s += `<rect class="gap2" x="${X0}" y="${f(y(dunk))}" width="${X1 - X0}" height="${f(y(Math.max(best, RIM)) - y(dunk))}"/>`;
+  }
+  // floor, stanchion, backboard, rim and net
+  const yr = y(RIM);
+  s += `<line class="floor" x1="${X0 - 6}" y1="${FLOOR}" x2="${W - 4}" y2="${FLOOR}"/>`;
+  s += `<path class="pole" d="M268 ${f(yr - 16)}H296Q318 ${f(yr - 16)} 318 ${f(yr + 8)}V${FLOOR}"/><path class="pole thin" d="M306 ${FLOOR}h24"/>`;
+  s += `<rect class="board" x="262" y="${f(Math.max(6, yr - 36 * PX))}" width="6" height="${f(yr + 6 * PX - Math.max(6, yr - 36 * PX))}" rx="2"/>`;
+  s += `<path class="netp" d="M216 ${f(yr + 2)}l5 ${f(16 * PX)}h25l5 -${f(16 * PX)}M224 ${f(yr + 2)}l3 ${f(16 * PX)}M235 ${f(yr + 2)}v${f(16 * PX)}M246 ${f(yr + 2)}l-3 ${f(16 * PX)}M218 ${f(yr + 12)}h34M220 ${f(yr + 23)}h30"/>`;
+  s += `<line class="hoop" x1="214" y1="${f(yr)}" x2="262" y2="${f(yr)}"/>`;
+  // labelled height lines, with the labels spread out so they never overlap
+  const L = [];
+  if (known) L.push({ v: reach, t: `Reach ${r1(c.reach)}″`, c: 'reach' });
+  if (c.sTouch != null && c.aTouch != null) L.push({ v: c.sTouch, t: `Standing ${r1(c.sTouch)}″`, c: 'stand' });
+  if (known && touch != null) L.push({ v: touch, t: `Touch ${r1(touch)}″`, c: 'touch' });
+  L.push({ v: RIM, t: 'Rim 120″', c: 'rimL' });
+  L.push({ v: dunk, t: `Dunk ≈ ${r1(dunk)}″`, c: 'dunk' });
+  L.sort((a, b) => b.v - a.v); // top of the picture first
+  const GAP = 16; L.forEach((o, i) => { o.y = y(o.v); o.ly = i ? Math.max(o.y, L[i - 1].ly + GAP) : Math.max(12, o.y); });
+  for (let i = L.length - 1; i >= 0; i--) { const max = i === L.length - 1 ? FLOOR - 8 : L[i + 1].ly - GAP; if (L[i].ly > max) L[i].ly = max; }
+  // a measuring tape up the left edge: a tick every foot, numbered where no label is in the way
+  s += `<path class="tape" d="M${X0 - 6} ${FLOOR}V${f(y(RIM))}${Array.from({ length: 11 }, (_, i) => `M${X0 - 6} ${f(y(i * 12))}h${i % 5 === 0 ? 6 : 3.5}`).join('')}"/>`;
+  [2, 4, 6, 8].forEach(ft => { const ty = y(ft * 12); if (!L.some(o => Math.abs(o.ly - ty) < 13 || Math.abs(o.y - ty) < 9)) s += `<text class="tapet" x="${X0 - 10}" y="${f(ty + 3.4)}" text-anchor="end">${ft} ft</text>`; });
+  L.forEach(o => {
+    if (o.c !== 'rimL') s += `<line class="ln ${o.c}" x1="${X0}" y1="${f(o.y)}" x2="${X1}" y2="${f(o.y)}"/>`;
+    s += `<path class="lead ${o.c}" d="M82 ${f(o.ly)}h6L${X0 - 6} ${f(o.y)}h6"/><text class="${o.c}" x="80" y="${f(o.ly + 3.6)}" text-anchor="end">${o.t}</text>`;
+  });
+  // the gap, measured
+  if (known && Math.abs(RIM - best) * PX >= 13) { const a = y(Math.max(best, RIM)), b = y(Math.min(best, RIM)); s += `<path class="span${best >= RIM ? ' ok' : ''}" d="M${X0 + 9} ${f(a + 2)}V${f(b - 2)}M${X0 + 5.5} ${f(a + 5.5)}l3.5 -3.5 3.5 3.5M${X0 + 5.5} ${f(b - 5.5)}l3.5 3.5 3.5 -3.5"/><text class="spant${best >= RIM ? ' ok' : ''}" x="${X0 + 16}" y="${f((a + b) / 2 + 3.6)}">${r1(Math.abs(RIM - best))}″</text>`; }
+  // you: standing with one arm up, and (once a jump is measured) at the top of your jump
+  s += `<g class="you${jumping ? ' dim' : ''}${known ? '' : ' unknown'}">${place(STANDP, es, 134, y(reach))}</g>`;
+  if (jumping) s += `<g class="jumper" style="--lift:${f((Math.min(touch, TOPV) - reach) * PX)}px">${place(JUMPP, ej, 188, y(touch))}</g>`;
+  return s + '</svg>';
+}

@@ -260,5 +260,5 @@ const FIG = (() => {
   }
   const moving = (M, id, alt) => `<svg viewBox="0 0 ${PW} ${PH}" class="fig figmove" data-ex="${id}" role="img" aria-label="${alt || 'Exercise illustration'}" xmlns="http://www.w3.org/2000/svg">${moveInner(M, 0)}</svg>`;
 
-  return { render, H, PW, PH, FLOOR, solve, prep, moveInner, moving };
+  return { render, H, PW, PH, FLOOR, solve, prep, moveInner, moving, draw: p => figure(solve(p), p) };
 })();

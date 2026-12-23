@@ -142,14 +142,15 @@ function vDunk() {
   h += `<div class="card hero">`;
   if (c.reach == null) {
     h += `<div class="eyebrow acc">Step 1</div><h2>Measure your standing reach</h2><p class="small muted">Stand side-on to a wall, flat-footed, reach one arm straight up and mark the highest fingertip point. Measure floor → mark in inches.</p>
-      <div class="row" id="reachForm" style="margin-top:12px"><input type="number" inputmode="decimal" step="0.25" name="reach" placeholder="e.g. 96" class="grow"><button class="btn primary" style="margin-top:0" data-act="reachSave">Save</button></div>`;
-  } else if (c.appr == null) {
-    h += `<div class="eyebrow acc">Rim touch</div><h2>${r1(c.need)} in of vertical needed</h2><p class="small muted">The rim is 120 in. Your standing reach is ${c.reach} in. Add a jump test to see how close you are.</p><button class="btn primary block" data-act="jumpForm">Add a jump test</button>`;
+      <div class="row" id="reachForm" style="margin-top:12px"><input type="number" inputmode="decimal" step="0.25" name="reach" placeholder="e.g. 96" class="grow"><button class="btn primary" style="margin-top:0" data-act="reachSave">Save</button></div>${rimGraphic(c, clr)}`;
+  } else if (c.appr == null && c.stand == null) {
+    h += `<div class="eyebrow acc">Rim touch</div><h2>${r1(c.need)} in of vertical needed</h2>${rimGraphic(c, clr)}<p class="small muted">The picture is to scale: the rim is 120 in and your standing reach is ${c.reach} in. Add a jump test to see how close you get.</p><button class="btn primary block" data-act="jumpForm">Add a jump test</button>`;
   } else {
-    h += `<div class="eyebrow acc">Rim touch</div><div class="big" style="margin-top:4px">${hit ? 'Rim reached' : `${r1(c.gap)} in <small style="font-size:17px;font-weight:650;color:var(--muted);letter-spacing:0">to go</small>`}</div>
-      <div class="gauge${hit ? ' hit' : ''}"><i style="width:${(clamp(c.appr / c.need, 0.05, 1) * 100).toFixed(1)}%"></i></div>
-      <div class="row between small muted"><span>Reach ${c.reach}″</span><span>Your touch <b style="color:var(--text)">${r1(c.aTouch)}″</b></span><span>Rim 120″</span></div>`;
-    if (hit) h += `<p class="small" style="color:var(--green);margin:12px 0 0"><b>Theoretical rim-touch threshold reached</b> (approach touch ≥ 120 in). Touching the rim is still not the same as dunking.</p>`;
+    const t = c.aTouch != null ? c.aTouch : c.sTouch, gap = RIM - t, hitT = gap <= 0, dGap = RIM + clr - t;
+    h += `<div class="eyebrow acc">Rim touch${c.aTouch == null ? ' · standing jump' : ''}</div><div class="big" style="margin-top:4px">${hitT ? 'Rim reached' : `${r1(gap)} in <small style="font-size:17px;font-weight:650;color:var(--muted);letter-spacing:0">to go</small>`}</div>
+      ${rimGraphic(c, clr)}
+      <p class="small muted" style="margin:6px 0 0">Drawn to scale. ${dGap > 0 ? `The dunk line is a rough estimate (rim + ${clr} in): <b style="color:var(--text)">${r1(dGap)} in</b> above your best touch.` : `Your best touch is above the estimated dunk line (rim + ${clr} in).`}${c.aTouch == null ? ' Add a run-up jump test to see your approach touch.' : ''}</p>`;
+    if (hitT) h += `<p class="small" style="color:var(--green);margin:10px 0 0"><b>Theoretical rim-touch threshold reached</b> (touch ≥ 120 in). Touching the rim is still not the same as dunking.</p>`;
   }
   h += `</div>`;
   if (c.reach != null) {
